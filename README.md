@@ -2,14 +2,13 @@
 
 A logistics control-tower dashboard for heavy-goods transport across the **Western Alps transalpine corridors** — the Fréjus axis (A43 / T4 / A32) and the Mont Blanc axis (A40 / TMB / A5 / RN205).
 
-It answers one operational question for a refrigerated 5-axle semi-trailer: **when is each tunnel corridor closed over the next 30 days, and when is the next blocking window?** Traffic status is researched from official motorway and tunnel operators, normalised into a day-by-day JSON contract, and rendered as a 30-day rolling board with a 24-hour closure timeline per corridor.
+It answers one operational question for a refrigerated 5-axle semi-trailer: **when is each tunnel corridor closed over the next 10 days, and when is the next blocking window?** Traffic status is researched from official motorway and tunnel operators, normalised into a day-by-day JSON contract, and rendered as a 10-day rolling board with a 24-hour closure timeline per corridor.
 
-> **Status:** functional prototype / baseline `v0.0.0`. See [`PROGRESS.md`](./PROGRESS.md) for the health audit, known technical debt, and roadmap.
+> **Status (2026-11-29):** the dashboard in production still runs on the **v1 data pipeline** (`fetch_traffic.py`). A rewritten **backend v2** (`pipeline/`, structured events extracted from official sources only) is merged on `main` and runs in **shadow mode** in CI next to v1, without affecting what users see. See [`PROGRESS.md`](./PROGRESS.md) §0 for where the work stands and what comes next.
 
 ## Key Features
 
-- **30-day rolling board** — one row per day across both corridors, with the current day highlighted.
-- **Quick Status bar** — the next imminent blocking window for each axis, at a glance.
+- **10-day rolling board** — one row per day across both corridors (today in Europe/Rome + 9 days), with the current day highlighted.
 - **24-hour Timeline Ribbon** — each day renders a proportional midnight-to-midnight strip (green = open, red = closed), so overnight closures are visible at a glance and carry over into the following morning.
 - **Night-closure inference** — parses `21:00-06:00`-style windows (and `notturn` / `nuit` keywords) out of operator free text to reconstruct the early-morning closure span.
 - **Micro-stop marking** — technical 45-minute construction windows (e.g. Fréjus Tube 1 works) highlighted separately from full closures.
@@ -33,11 +32,13 @@ It answers one operational question for a refrigerated 5-axle semi-trailer: **wh
 | Linting | [ESLint](https://eslint.org) (flat config) | 10.13.0 |
 | Linting | [eslint-plugin-react-hooks](https://www.npmjs.com/package/eslint-plugin-react-hooks) | 7.1.1 |
 | Linting | [eslint-plugin-react-refresh](https://www.npmjs.com/package/eslint-plugin-react-refresh) | 0.5.7 |
-| Data pipeline | [Python](https://www.python.org) | 3.14.0 |
-| Data pipeline | [google-genai](https://googleapis.github.io/python-genai/) (Gemini API) | 2.31.0 |
+| Data pipeline | [Python](https://www.python.org) | 3.14.7 (local, verified 2026-11-29); CI: 3.12 for v1, 3.14 for v2 |
+| Data pipeline | [google-genai](https://googleapis.github.io/python-genai/) (Gemini API) | 2.31.0 (3.6.1 exists on PyPI: major upgrade not yet evaluated) |
 | Data pipeline | [python-dotenv](https://pypi.org/project/python-dotenv/) | 1.2.4 |
+| Data pipeline v2 | [Pydantic](https://docs.pydantic.dev) | 2.14.4 |
+| Tests (pipeline v2) | [pytest](https://docs.pytest.org) | 9.2.0 |
 
-There is **no backend, no database and no authentication**. The application is a fully static client-side bundle.
+There is **no server, no database and no authentication**. The application is a fully static client-side bundle; the "backend" is an offline Python data pipeline run by GitHub Actions that commits JSON snapshots to the repository.
 
 > **On these version numbers:** they are the versions **actually resolved in `package-lock.json` / installed**, verified live on **2026-10-16**. They are *not* read from the `^` ranges in `package.json`, which lag behind the resolved pins (see **TD-16** in [`PROGRESS.md`](./PROGRESS.md)).
 > **Live currency check (2026-10-16):** every npm dependency above is at the latest published version — `npm outdated` reports **no** rows (ESLint was bumped `10.12.0` → `10.13.0` under **TD-18**/R-7). Both Python packages are at PyPI-latest and now install into the isolated `.venv` (**TD-20**).
@@ -45,20 +46,37 @@ There is **no backend, no database and no authentication**. The application is a
 ## Architecture
 
 ```
-fetch_traffic.py                 Offline data-collection script (run manually)
-        │  Gemini 3.8 Flash + Google Search grounding
-        ▼
-public/traffic_data.json         Static data contract, committed to the repo
-        │  fetch('./traffic_data.json')  ← relative path, resolved against base
-        ▼
-src/App.jsx                      Dashboard: filters, timeline math, desktop table + mobile cards
+PRODUCTION (v1)                                   SHADOW (v2, not shown to users)
+fetch_traffic.py                                  python -m pipeline   (pipeline/)
+  │ Gemini 3.8 Flash + Google Search grounding      1 ingest   8 whitelisted official sources (HTML, PDF, image)
+  │ (model writes the day-by-day prose itself)      2 extract  Gemini 3.8 Flash, Interactions API, JSON schema:
+  ▼                                                            facts only + source URL + verbatim quote
+public/traffic_data.json                            3 validate Pydantic, event by event (models.py)
+  │ fetch('./traffic_data.json')                    4 derive   dispatch rule in code -> 10 days (derive.py)
+  ▼                                                 5 publish  atomic write + per-run history
+src/App.jsx  (dashboard: filters, timeline,         ▼
+              desktop table + mobile cards)       public/traffic_data_v2.json + data/history/ + data/compare/
 ```
+
+- **v1** is what the dashboard reads today. Its JSON is free text written by the model; the UI rebuilds
+  time windows from that prose with regexes (`detectNightClosure`, `getDaySegments`).
+- **v2** keeps the same v1 fields (`status`, `title`, `details`, `micro_stops`) so the current UI can read it
+  unchanged, and adds structured data (`events`, per-day `segments` in minutes, `event_ids`) that will let the
+  UI drop the regexes (roadmap phase 5).
+- **Dispatch rule (v2, single place: `classify_impact` in `pipeline/models.py`):** `BLOCCO_TOTALE` only for a
+  closure whose detour is explicitly forbidden to 40-44 t trucks or does not exist (tunnel closures).
+  Detours not qualified for trucks (`NON_INDICATA`), interchange-only closures (`CHIUSURA_SVINCOLO`),
+  micro-stops, alternating one-way traffic and roadworks are `RESTRIZIONE`. A night closure counts for the
+  status of the day it **starts**; its early-morning tail only colours the next day's timeline. Events
+  longer than 24 h count for every day they touch.
 
 Operator emblems live in `public/logos/` (`sftrf.png`, `tmb.png`). `src/App.jsx` references
 them with relative `./logos/...` URLs, so Vite copies them verbatim into `dist/logos/` and
 the same path works in dev and on GitHub Pages.
 
-### Data contract (`public/traffic_data.json`)
+### Data contract (`public/traffic_data.json`, v1)
+
+`quick_status` is still written by both pipelines but is no longer rendered by the UI.
 
 ```jsonc
 {
@@ -81,12 +99,18 @@ the same path works in dev and on GitHub Pages.
 }
 ```
 
+`public/traffic_data_v2.json` is a **superset** of the v1 contract (`schema_version: 2`): it adds
+`generated_at`, `window_start`, `window_days`, a top-level `events` list (corridor, location, direction,
+kind, `start`/`end` in Europe/Rome, truck-detour status, detour road, delay, source URL + quote, computed
+`impact` and `id`) and, per day and corridor, `event_ids` and `segments` (`start_min`/`end_min` from
+midnight, type `closed` | `restricted` | `micro`). The authoritative definition is `pipeline/models.py`.
+
 ## Prerequisites
 
-- **Node.js** `^20.19.0 || ^22.13.0 || >=24` — verified on **v24.19.0** — and **npm** ≥ 10 (verified on **11.17.0**).
+- **Node.js** `^20.19.0 || ^22.13.0 || >=24` — verified on **v24.19.0** (Windows, CI) and **v26.8.1** (macOS, 2026-11-29) — and **npm** ≥ 10 (verified on **11.17.0**).
   — This is a **hard floor, not a preference.** Vite 8 and `@vitejs/plugin-react` require `^20.19.0 || >=22.12.0`, and ESLint 10 requires `^20.19.0 || ^22.13.0 || >=24`. **Node 20.0–20.18 will not work** → use Node 20.19+, 22.13+ or 24+.
-  — **Lifecycle:** Node 24 is the active LTS and is supported until **2028-04-30**; it moves to maintenance once Node 26 becomes LTS on **2026-10-28**. No EOL exposure today. *(Verified 2026-10-16 against the official [Node release schedule](https://github.com/nodejs/Release).)*
-- **Python** ≥ 3.10 (verified on **3.14.0**, the current stable line) — only needed to refresh the traffic data.
+  — **Lifecycle:** Node 24 is supported until **2028-04-30** (maintenance since Node 26 became LTS on **2026-10-28**). No EOL exposure today. *(Verified 2026-10-16 against the official [Node release schedule](https://github.com/nodejs/Release).)*
+- **Python** ≥ 3.11 for pipeline v2 (`enum.StrEnum`); verified on **3.14.7**. Only needed to refresh or test the traffic data.
 
 ## Quickstart
 
@@ -106,29 +130,56 @@ npm run dev
 
 The dashboard reads the committed `public/traffic_data.json`, so no API key is required to run the UI.
 
-### Refreshing the traffic data (optional)
+### Python environment and secrets (needed only for the data pipeline)
 
-The data pipeline calls the Gemini API with Google Search grounding. It requires a `GEMINI_API_KEY`.
+The `.venv` is per machine and is **not** in git: create it on every computer.
 
 ```bash
-# 1. Create a .env file in the repository root
-GEMINI_API_KEY=your_key_here
-
-# 2. Install the pinned Python dependencies into a DEDICATED virtual environment
 python -m venv .venv
 .venv\Scripts\activate          # Windows
 # source .venv/bin/activate     # macOS / Linux
-python -m pip install -r requirements.txt
-
-# 3. Regenerate public/traffic_data.json
-python fetch_traffic.py
+python -m pip install -r requirements-dev.txt   # runtime deps + pytest
 ```
 
-> ⚠️ **Never commit `.env`.** The key must be treated as a secret and rotated if it is ever exposed.
->
-> ⚠️ **Always use the `.venv` above.** It pins `google-genai==2.31.0` and `python-dotenv==1.2.4` (TD-20); the shared global `Python314` site-packages belongs to unrelated projects and drifts independently. CI installs the same pinned `requirements.txt` and injects `GEMINI_API_KEY` from repository secrets, so no `.env` is needed there.
+`GEMINI_API_KEY` lives **outside the repository**, in a per-machine file (same convention as the
+fleet-bridge project). It is not synced between computers: create it on each one that runs the pipeline.
 
-### A/B shadow test: the whitelist pipeline (optional, local only)
+| OS | Path |
+| --- | --- |
+| macOS / Linux | `~/.config/tunnels-control-tower/secrets.env` |
+| Windows | `%USERPROFILE%\.config\tunnels-control-tower\secrets.env` |
+
+Start from the tracked template [`.env.example`](./.env.example) (empty keys only). `python -m pipeline`
+reads, in order of precedence: native environment variables (the CI secret) > that `secrets.env` > a
+local `.env`; empty values never mask a value defined later. The legacy v1 scripts (`fetch_traffic.py`,
+`fetch_traffic_whitelist.py`) only read a local `.env`.
+
+> ⚠️ **Never commit `.env` or `secrets.env`.** `.env` and `.env.*` are git-ignored; the key must be rotated if it is ever exposed.
+
+### Pipeline v2 (`python -m pipeline`)
+
+```bash
+python -m pytest                          # 82 offline tests (network and Gemini are mocked)
+python -m pipeline --dry-run              # ingest the 8 sources only: no API call, no file written
+python -m pipeline                        # full run (~3-4 min): writes public/traffic_data_v2.json
+                                          #   and data/history/YYYY-MM-DD/HHMM.json
+python -m pipeline --min-interval 100     # skip if the v2 snapshot is younger than 100 minutes (CI gate)
+python -m pipeline --from-raw FILE        # rebuild the snapshot from a saved model response, no API call
+python -m pipeline.compare                # v1 vs v2 status per day/corridor -> data/compare/...
+```
+
+Exit code `0` = published; `1` = not published (a corridor with no reachable source, extraction failure,
+or more rejected than valid events: the previous snapshot is left untouched).
+
+Sources (`pipeline/sources.py`): SFTRF tunnel and A43 pages, SITAF T4 and A32 monthly PDFs, TMB-GEIE
+planning PDFs, ATMB A40/RN205 calendar, SAV A5 page, and RAV's worksite plan, which is published as an
+**image** inside the latest "Pianificazione dei cantieri" news post. No web search is used.
+
+### Legacy v1 scripts (production until the v2 cut-over)
+
+`fetch_traffic.py` still produces `public/traffic_data.json` in CI. The local A/B tools from October
+(`fetch_traffic_whitelist.py`, `compare_runs.py`, `auto_runner.py`) are superseded by pipeline v2 and the
+shadow workflow; they are scheduled for removal in roadmap phase 4 and documented below only for reference.
 
 `fetch_traffic_whitelist.py` is a parallel, experimental pipeline that produces the **same JSON
 contract** without Google Search grounding. It downloads the official sources in a fixed whitelist
@@ -186,23 +237,59 @@ itself is unchanged: there is no in-app toggle, by design.
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run ESLint across the repository |
-| `python fetch_traffic.py` | Regenerate `public/traffic_data.json` |
-| `python fetch_traffic_whitelist.py` | Regenerate `public/traffic_data_whitelist.json` (official-source whitelist, no search grounding) |
-| `python compare_runs.py` | Day-by-day A/B diff between the grounding and whitelist snapshots |
-| `python auto_runner.py` | Loop the whitelist fetch + A/B comparison (3 h default, `--hours`/`--minutes`/`--once`) and log to `logs/shadow_test.log` |
+| `python -m pytest` | Run the pipeline v2 test suite (82 tests) |
+| `python -m pipeline` | Pipeline v2: regenerate `public/traffic_data_v2.json` + history (see flags above) |
+| `python -m pipeline.compare` | Compare v1 and v2 snapshots, save to `data/compare/` |
+| `python fetch_traffic.py` | **v1 (production):** regenerate `public/traffic_data.json` |
+| `python fetch_traffic_whitelist.py` | *Legacy A/B:* regenerate `public/traffic_data_whitelist.json` |
+| `python compare_runs.py` | *Legacy A/B:* diff between the grounding and whitelist snapshots |
+| `python auto_runner.py` | *Legacy A/B:* loop fetch + compare locally, log to `logs/shadow_test.log` |
 
-> There is **no test runner and no type-checker** configured in this repository. Both are tracked as debt in [`PROGRESS.md`](./PROGRESS.md).
+> Tests cover the Python pipeline v2 only. The frontend has **no test runner and no type-checker** (debt tracked in [`PROGRESS.md`](./PROGRESS.md)).
 
 ## Deployment
 
 `vite.config.js` sets `base: './'` so the build emits relative asset URLs, which makes `dist/` deployable to a static host at any sub-path (e.g. GitHub Pages).
 
-Deployment is automated by [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml). A single job runs five times a day (fixed UTC crons covering the Italian dispatch windows) and on manual `workflow_dispatch`:
+Deployment is automated by [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) (production, v1). One job, started by an external scheduler, by fallback GitHub crons, by `workflow_dispatch`, or by a push (frontend only):
 
-1. installs `requirements.txt`, then regenerates `public/traffic_data.json` with `GEMINI_API_KEY` injected from repository secrets (`TZ=Europe/Rome`, so `last_updated` stays Italian local time);
-2. commits the fresh snapshot back to the branch as `github-actions[bot]` (`[skip ci]`), so git history records the real data over time;
+1. a freshness gate (`check_freshness.py`) skips **scheduled** runs if the data is younger than 100 minutes; `workflow_dispatch` and push always proceed;
+2. except on push: installs `requirements.txt`, regenerates `public/traffic_data.json` with `GEMINI_API_KEY` from repository secrets (`TZ=Europe/Rome`) and commits it as `github-actions[bot]` (`[skip ci]`);
 3. runs `npm ci`, `npm run lint` and `npm run build`;
 4. publishes `dist/` through the official Pages actions (`configure-pages`, `upload-pages-artifact`, `deploy-pages`).
+
+### Scheduling: why there is an external scheduler
+
+GitHub cron is best-effort. Since 2026-10-21 the `15 8` UTC cron has been firing between 13:00 and 18:00
+UTC and the `15 15` UTC cron between 16:00 and 24:00 UTC, every day, so data reached the dashboard 5-10 hours late.
+
+Since **2026-11-29** a **cron-job.org** job (owner's account, job id `8972878`, title
+"tunnels-control-tower dispatch v1 (10:15 / 17:15)") calls GitHub's API at **10:15 and 17:15 Europe/Rome**
+(`15 10,17 * * *`, job time zone Europe/Rome, so no DST drift):
+
+```
+POST https://api.github.com/repos/angelocasablancalabs/tunnels-control-tower/actions/workflows/deploy.yml/dispatches
+Accept: application/vnd.github+json · X-GitHub-Api-Version: 2022-11-28 · Content-Type: application/json
+Authorization: Bearer <fine-grained token: this repo only, Actions read/write, with an expiry date>
+body: {"ref":"main"}
+```
+
+- The token is stored **only** in that cron-job.org job, never in the repository. When it expires, the
+  dispatch fails with 401: create a new token with the same scope and paste it into the job's
+  `Authorization` header.
+- The four GitHub crons in `deploy.yml` stay as a fallback until the v2 cut-over. When they fire late
+  they can cause one extra refresh per day.
+- First automatic run: 2026-11-30 10:15. The cron-job.org "test run" button was disabled in the
+  embedded browser, so the first real dispatch is the one to verify (see `PROGRESS.md` §0).
+
+### Shadow workflow (v2)
+
+[`.github/workflows/shadow-v2.yml`](./.github/workflows/shadow-v2.yml) runs right after every data-refresh
+run of `deploy.yml` (`workflow_run`, only when the triggering run came from `schedule` or
+`workflow_dispatch`), plus manual dispatch. It runs `pytest`, `python -m pipeline --min-interval 100`
+and `python -m pipeline.compare`, writes the v1/v2 diff table into the job summary, and commits
+`public/traffic_data_v2.json` and `data/` with `[skip ci]` (no deploy is triggered). With the shadow
+active, every refresh costs two Gemini calls (v1 + v2).
 
 ### One-off setup (GitHub UI)
 
@@ -212,7 +299,7 @@ Deployment is automated by [`.github/workflows/deploy.yml`](./.github/workflows/
 - Leave the `github-pages` environment without required reviewers, or scheduled runs will queue instead of deploying.
 - The workflow must be on the **default branch** (`main`) before the schedule fires or the *Run workflow* button appears.
 
-> **DST caveat:** the crons are fixed UTC. Italy is UTC+1 in winter (CET) and UTC+2 in summer (CEST), so every run fires one hour later in local time from late March to late October.
+> **DST caveat (fallback GitHub crons only):** they are fixed UTC. Italy is UTC+1 in winter (CET) and UTC+2 in summer (CEST), so they shift by one hour in local time from late March to late October. The cron-job.org job is not affected.
 
 ## Project Governance
 
@@ -234,6 +321,10 @@ All traffic information is derived from official operator publications. This pro
 | SAV S.p.A. | A5 (Quincinetto - Aosta) | <https://www.sav-a5.it> |
 | CCISS | Italy (national emergency) | <https://www.cciss.it> |
 | Bison Futé | France (national emergency) | <https://www.bison-fute.gouv.fr> |
+
+Pipeline v2 reads only the official-operator pages listed in `pipeline/sources.py` (SFTRF, SITAF,
+TMB-GEIE, ATMB, SAV, RAV); APRR, CCISS and Bison Futé are not v2 sources. The v1 pipeline may cite any
+of the above through Google Search grounding.
 
 ## License
 

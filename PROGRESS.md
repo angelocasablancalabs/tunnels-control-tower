@@ -1,8 +1,78 @@
 # PROGRESS.md — Baseline Audit, Technical Debt & Roadmap
 
-> Single source of truth for cross-session agent memory. **Read before starting work; append after finishing it** (see `AGENTS.md` §7).
-> Last audit: **2026-10-16** · Commit: `2605628` (`fase1`) · Branch: `master` · Version: `0.0.0`
-> Last **external reality-check audit**: **2026-10-16** — live registry + vendor-docs verification (§2 TD-16…TD-21).
+> Single source of truth for cross-session agent memory. **Read §0 first; append to §5 and rewrite §0 after finishing** (see `AGENTS.md` §7).
+> §0 updated: **2026-11-29** (end of session, macOS) · Branch: `main` · Version: `0.0.0`
+> Last full audit: **2026-10-16** (§1-§2 baseline, kept for history; §1 rows annotated where the state has since changed).
+
+---
+
+## 0. Where we are / next steps (rewritten at the end of every session)
+
+### State on 2026-11-29, end of day
+
+- **Production (what users see):** unchanged. The dashboard reads `public/traffic_data.json`, written by the
+  v1 pipeline `fetch_traffic.py` (Gemini + Google Search, free text) in `.github/workflows/deploy.yml`.
+- **Backend v2:** phases 1-3 done and merged on `main` (PR #1, merge `5068aeb`). `pipeline/` extracts
+  structured events from 8 whitelisted official sources and applies the dispatch rules in code. It runs in
+  **shadow** via `.github/workflows/shadow-v2.yml` after every data refresh of v1 and commits
+  `public/traffic_data_v2.json`, `data/history/` and `data/compare/` (`[skip ci]`).
+  First CI run 2026-11-29 22:18: all green, 18 events, 0 rejected, v1/v2 status identical on 13/20
+  day-corridor cells, the 7 differences all in v2's favour (see §5).
+- **Scheduling:** GitHub cron fires 5-10 h late. Since 2026-11-29 an **external scheduler on cron-job.org**
+  (owner's account, job id `8972878`) dispatches `deploy.yml` at **10:15 and 17:15 Europe/Rome**.
+  Configuration verified field by field; **not yet proven end to end** (the site's "test run" button was
+  disabled in the embedded browser). Details: `README.md` → "Scheduling".
+- **Owner decisions taken today:** rewrite the backend in this repo (no new repo); official whitelist
+  only, no web search; history as JSON files in the repo; frontend only adapted to v2 data, no redesign;
+  Pydantic + pytest approved; dispatch rules as in `AGENTS.md` §2 / `README.md` → Architecture; RAV
+  added as a source; cron-job.org instead of Google Cloud Scheduler.
+
+### Next session — checklist (any machine)
+
+1. `git pull` (the CI bots commit data several times a day).
+2. **Verify the 10:15 dispatch of 2026-11-30** (and 17:15 if already past):
+   - `gh run list --workflow deploy.yml --limit 5` → a run with event **`workflow_dispatch`** around
+     09:15 UTC (10:15 Rome), not only `schedule`;
+   - `gh run list --workflow shadow-v2.yml --limit 5` → a `workflow_run` started right after it, **success**;
+   - cron-job.org → job `8972878` → *Cronologia*: HTTP **204** = OK; **401** = token wrong or expired
+     (fix the `Authorization: Bearer <token>` header in the job, the owner does it); **404** = wrong
+     URL/permission (token must include this repo with *Actions: read and write*).
+3. Read the shadow comparisons accumulated since then: `data/compare/` (or the job summaries in GitHub
+   Actions). Note recurring differences and whether v1 or v2 is right, against the official source.
+4. Then continue with roadmap phase 4 below.
+
+### Office PC (Windows) — one-off setup, only what is needed
+
+- Frontend: `npm ci`, `npm run lint`, `npm run build` (Node ≥ 24 already verified there in October).
+- Python, only to run tests or the pipeline locally:
+  `python -m venv .venv` → `.venv\Scripts\activate` → `python -m pip install -r requirements-dev.txt` →
+  `python -m pytest` (expected: 82 passed).
+- A local full run also needs `%USERPROFILE%\.config\tunnels-control-tower\secrets.env` (copy of
+  `.env.example` with `GEMINI_API_KEY=`; the owner pastes the key). Not needed just to read data or check CI.
+
+### Roadmap of the backend rewrite
+
+- [x] **Phase 1** — event model + deterministic day derivation (`pipeline/models.py`, `derive.py`).
+- [x] **Phase 2** — ingestion, structured Gemini extraction, atomic publishing + history (`ingest.py`,
+  `extract.py`, `publish.py`, `__main__.py`); secrets outside the repo.
+- [x] **Phase 3** — shadow workflow in CI + automatic v1/v2 comparison (`compare.py`, `shadow-v2.yml`).
+- [ ] **Phase 4 — cut-over (ASK FIRST).** After some days of shadow data, the owner decides whether v2
+  becomes production. Then: `deploy.yml` runs `python -m pipeline` writing `public/traffic_data.json`;
+  remove `fetch_traffic.py`, `check_freshness.py`, `fetch_traffic_whitelist.py`, `compare_runs.py`,
+  `auto_runner.py`, root `traffic_data_whitelist.json`, `shadow-v2.yml`; remove or keep the four GitHub
+  crons as fallback (they cause late extra runs); decide on `google-genai` 3.x (major upgrade, ASK FIRST).
+- [ ] **Phase 5 — UI reads v2 structured data.** Timeline from `segments` instead of regexes
+  (`detectNightClosure`, `getDaySegments`, `parseMicroStops`), source link from `events[].source`,
+  "da verificare" marking for `NON_INDICATA` detours. Italian strings, no redesign.
+- [ ] **Phase 6 — documentation reset.** Shorten this file (archive §5 entries older than the v2 work),
+  refresh §1-§4 against the new baseline.
+
+### Open points (owner)
+
+- Confirm the old `GEMINI_API_KEY` was rotated (TD-01/R-1): `.env` is not tracked and does not appear in
+  any commit of this repository (verified 2026-11-29), but rotation can only be confirmed by the owner.
+- The GitHub token used by cron-job.org has an expiry date: renew it before it lapses (dispatch → 401).
+- Daily Gemini cost is doubled while the shadow runs (v1 + v2 per refresh).
 
 ---
 
@@ -15,12 +85,12 @@ The application **builds and runs correctly**. It is a functional prototype, not
 | Production build | ✅ **Passing** | `vite v8.3.4` — 1921 modules → `dist/` (JS 239.68 kB / gzip 74.57 kB, CSS 21.80 kB / gzip 5.20 kB), as of the 2026-10-17 quick-status-removal + docked-header change |
 | Dev server / HMR | ✅ Working | `npm run dev` |
 | ESLint | ✅ **Passing** | `eslint .` → **exit 0, zero problems** (was 1 error: unused default `React` import at `src/App.jsx:1` — corrected 2026-10-16, see TD-14) |
-| Automated tests | ⚫ **None** | No test runner installed, no test files |
+| Automated tests | ✅ pipeline v2 / ⚫ frontend *(updated 2026-11-29)* | `python -m pytest` → 82 passed, also run in CI by `shadow-v2.yml`; frontend still has none |
 | Type checking | ⚫ **None** | JavaScript only; no `tsconfig.json`, no `tsc` |
-| Data pipeline | ⚠️ Unverified end-to-end | `fetch_traffic.py` passes `py_compile`; live Gemini call not exercised during this audit (avoids API spend + non-determinism) |
-| Data freshness | ⚠️ Stale snapshot | `last_updated: 2026-10-17 08:32`; 30 days present (`2026-10-17` → `2026-11-15`); Fréjus now 1 `BLOCCO_TOTALE` + 29 `RESTRIZIONE` (taxonomy change, see §5), Mont Blanc 15 `BLOCCO_TOTALE` + 8 `RESTRIZIONE` + 7 `REGOLARE` |
-| CI / CD | ⚙️ **Configured, not yet run** | `.github/workflows/deploy.yml` — 5 daily UTC crons + `workflow_dispatch`; ingest → commit JSON → `npm ci` / lint / build → Pages; first green run pending (see the 2026-10-17 session entry) |
-| Git state | ⚠️ Dirty | `README.md` deleted-in-worktree (now regenerated), `fetch_traffic.py` + `public/traffic_data.json` modified, `.env` **tracked** |
+| Data pipeline | ✅ running in CI *(updated 2026-11-29)* | v1 `fetch_traffic.py` in `deploy.yml` (production); v2 `python -m pipeline` in `shadow-v2.yml`, end-to-end green on 2026-11-29 |
+| Data freshness | ✅ refreshed automatically *(updated 2026-11-29)* | 10-day window; refresh times depended on late GitHub crons (5-10 h), external cron-job.org dispatch at 10:15/17:15 Rome from 2026-11-30 (§0) |
+| CI / CD | ✅ **Running** *(updated 2026-11-29)* | `deploy.yml`: 4 UTC crons (2 slots + recovery ticks) + `workflow_dispatch` + push; 56/60 green runs in Nov, the 4 failures were transient Pages-artifact errors on GitHub's side. `shadow-v2.yml` since 2026-11-29 |
+| Git state | ✅ Clean *(updated 2026-11-29)* | `.env` not tracked and absent from this repository's history; `main` is the only working branch (`backend-v2` merged) |
 
 **Verified render path:** `index.html` → `src/main.jsx` → `src/App.jsx` → `fetch('./traffic_data.json')` (works because `base: './'`). Styling: `src/index.css` → `@import "tailwindcss"` + `@theme` Montserrat. Icons: `lucide-react`.
 
@@ -103,6 +173,7 @@ The baseline is **not** a safe template. "It builds" ≠ "it is sound". Severity
 ## 3. Milestones
 
 - [x] **Milestone 0 — Initialization complete.** Repository audited; `.env` exposure, lint failure and missing test harness identified; `README.md`, `AGENTS.md` and `PROGRESS.md` generated; baseline build verified.
+- [x] **Milestone 2 — Backend v2 in shadow.** ✅ *(2026-11-29)* Phases 1-3 of the rewrite (see §0): structured events from official sources, dispatch rules in code, 82 tests, shadow workflow and automatic v1/v2 comparison running in CI; external scheduler configured.
 - [x] **Milestone 1 — Dependency graph reconciled & pipeline environment isolated.** ✅ *(2026-10-16)* All 16 declared floors aligned to resolved pins; ESLint bumped to current stable; runtime floor enforced via `engines` + `.nvmrc` + `engine-strict`; Python pipeline moved into a pinned `.venv`. **TD-16, TD-17, TD-18, TD-20 resolved** and **R-7, R-8 completed**. Verified with `npm ci` / `lint` / `build` / `outdated` / `audit`; JS bundle byte-identical to Milestone-0.
 
 ---
@@ -113,12 +184,12 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 
 - [ ] **R-1 — Rotate the exposed `GEMINI_API_KEY`, then stop tracking secrets.** *(TD-01 · High)*
   Rotate the key in Google AI Studio → add `.env` / `.env.*` to `.gitignore` → `git rm --cached .env` → commit `.env.example`. History scrubbing deferred to an approved follow-up. **Requires human action for rotation.**
-- [ ] **R-2 — Fix the lint failure and make lint gate the build.** *(TD-14, TD-13 · Low/High)*
-  ✅ **Lint half DONE 2026-10-16:** the unused default `React` import was removed from `src/App.jsx` and `npm run lint` now exits **0** with zero problems — see the session log. ⏳ **Remaining:** add a CI workflow running `npm ci`, `lint`, `build` (TD-13).
+- [x] **R-2 — Fix the lint failure and make lint gate the build.** *(TD-14, TD-13 · Low/High)*
+  ✅ **Lint half DONE 2026-10-16:** the unused default `React` import was removed from `src/App.jsx` and `npm run lint` now exits **0** with zero problems — see the session log. ✅ **CI half DONE** *(checked 2026-11-29)*: `deploy.yml` runs `npm ci`, `npm run lint` and `npm run build` before every Pages deploy, and `shadow-v2.yml` runs `pytest`.
 - [ ] **R-3 — Establish a test harness and cover the timeline logic.** *(TD-02 · High)*
-  Add Vitest + React Testing Library; extract pure helpers to `src/lib/timeline.js`; table-test overnight rollover, `nuit`/`21h` fallback, multi-segment days and micro-stops. Prerequisite for R-5.
+  ⏳ **Backend half DONE 2026-11-29:** the v2 timeline/closure rules live in `pipeline/derive.py` and are covered by pytest (overnight tails, repeated nights, multi-day events, micro-stops, DST days). **Remaining:** the frontend; roadmap phase 5 removes the UI regexes instead of testing them. Original plan: add Vitest + React Testing Library; extract pure helpers to `src/lib/timeline.js`; table-test overnight rollover, `nuit`/`21h` fallback, multi-segment days and micro-stops. Prerequisite for R-5.
 - [ ] **R-4 — Harden the data pipeline contract.** *(TD-03, TD-04, TD-06, TD-19, TD-20 · High)*
-  Add a pinned `requirements.txt` inside a dedicated `.venv` (R-8); evaluate the Interactions API while the pipeline is open (R-9); schema-validate the Gemini response before writing; assert 30 consecutive days; retry on parse failure; write atomically; normalise the payload defensively in the UI.
+  ✅ **Done in pipeline v2 (2026-11-29)**: Pydantic validation per event, JSON schema in the request, retries, atomic writes, publish refused when a corridor has no source or most events are rejected. Closes when v2 becomes production (phase 4, §0). Original plan: add a pinned `requirements.txt` inside a dedicated `.venv` (R-8); evaluate the Interactions API while the pipeline is open (R-9); schema-validate the Gemini response before writing; assert 30 consecutive days; retry on parse failure; write atomically; normalise the payload defensively in the UI.
 - [ ] **R-5 — Remove obsolete and dead artifacts.** *(TD-05, TD-07 · Medium)*
   Drop `postcss` + `autoprefixer`; delete unreferenced `src/App.css`, `src/assets/hero.png`, `src/assets/react.svg`, `src/assets/vite.svg`, `public/icons.svg`. Verify build output is unchanged. Do not wire PostCSS back in (`AGENTS.md` §4.2).
 - [ ] **R-6 — Introduce type safety and formatter.** *(TD-10, TD-09 · Medium/Low)*
@@ -131,12 +202,40 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
   ✅ **COMPLETED 2026-10-16** (owner-authorized under `AGENTS.md` §5). `.venv` created (Python 3.14.0, contains only pip until install); committed `requirements.txt` pinning `google-genai==2.31.0` and `python-dotenv==1.2.4`; installed into the venv (27 distributions, all transitives resolved). `.venv/` was already covered by `.gitignore`.
   **Verified:** pip list in `.venv` → exactly the two pinned versions plus their transitives; pipeline imports (`google.genai`, `types.GenerateContentConfig`, `dotenv`) resolve **inside** the venv; `fetch_traffic.py` `py_compile` **exit 0** and AST parse OK. **No edit to `fetch_traffic.py`** — `generateContent` and `gemini-3.8-flash` deliberately preserved (§4.8).
   *(new from the 2026-10-16 live audit)* Create a dedicated `.venv`, pin `google-genai==2.31.0` and `python-dotenv==1.2.4` into a committed `requirements.txt`, and document the venv workflow in the README. Do **not** touch the unrelated outdated packages in the shared global `Python314` site-packages.
-- [ ] **R-9 — Evaluate the Gemini Interactions API for the pipeline.** *(TD-19 · Low — scheduled, not urgent)*
+- [x] **R-9 — Evaluate the Gemini Interactions API for the pipeline.** *(TD-19 · Low — scheduled, not urgent)*
+  ✅ **Decided and applied 2026-10-27 / 2026-11-29:** all new pipeline code (whitelist script, then pipeline v2) uses `client.interactions.create` + `response_format` + `.output_text`; v1 stays on `generateContent` until it is retired.
   *(new from the 2026-10-16 live audit)* Fold into R-4 when the pipeline is next touched. Read the *Interactions breaking changes (May 2026)* notice, decide `client.interactions.create` + `.output_text` vs staying on the still-fully-supported `generateContent`, and record the decision in `PROGRESS.md`. Do **not** rewrite the working pipeline as a standalone change.
 
 ---
 
 ## 5. Last Session Notes
+
+### 2026-11-29 — Pianificatore esterno su cron-job.org e allineamento della documentazione
+
+- **Changed:**
+  - **cron-job.org** (account dell'owner, fuori dal repo): job `8972878`, chiamata POST al
+    `workflow_dispatch` di `deploy.yml` alle 10:15 e 17:15 Europe/Rome. Login e token inseriti
+    dall'owner; gli altri campi li ha compilati l'agente nel browser integrato e li ha ricontrollati
+    rileggendoli (il valore del token non è stato letto, solo il formato `Bearer github_pat_…`). Il
+    "test di esecuzione" del sito restava disattivato: collaudo rimandato alla prima esecuzione reale
+    (§0, checklist).
+  - `README.md` — stato attuale, architettura v1/v2 con le regole di dispatch, contratto v2, segreti
+    per macOS e Windows, comandi della pipeline v2 e dei test, pianificazione esterna, workflow shadow;
+    finestra corretta a 10 giorni; tolto il "Quick Status bar", che la UI non mostra più dal 2026-10-17.
+  - `AGENTS.md` — comandi verificati (pytest, pipeline v2), baseline del lint aggiornata (verde),
+    regole nuove §4.12 (segreti fuori dal repo) e §4.13 (il modello riporta fatti, il codice decide),
+    nuovi casi ASK FIRST, obbligo di riscrivere §0 a fine sessione, lavoro su due macchine.
+  - `PROGRESS.md` — nuova §0 "Where we are / next steps" (stato, checklist per la prossima sessione,
+    setup del PC Windows, fasi 4-6, punti aperti); righe superate della §1 annotate; R-2 e R-9 chiuse,
+    R-3 e R-4 aggiornate; Milestone 2.
+- **Verified:** `npm run lint` → ✅ **exit 0**; `python -m pytest` → ✅ **82 passed**; `npm run build` →
+  ✅ **exit 0**. La prima build dopo le modifiche ai documenti ha prodotto un CSS diverso (24,21 kB): il
+  confronto tra le due build ha isolato la sola regola nuova, generata dalla parola inglese "grow" in
+  `AGENTS.md` (§4.7 in azione). Riformulata la frase, la build è tornata identica al baseline:
+  `index-yPGJ-QiY.css` 24,20 kB e `index-DcSRazXG.js` 243,76 kB.
+- **Debt touched:** TD-01 (`.env` non tracciato e assente dalla cronologia; rotazione della chiave da
+  confermare), TD-13, TD-14, TD-19.
+- **Blocked / needs decision:** verificare il dispatch delle 10:15 del 2026-11-30 (§0).
 
 ### 2026-11-29 — Merge di `backend-v2` su `main` e prima run dello shadow in CI
 
