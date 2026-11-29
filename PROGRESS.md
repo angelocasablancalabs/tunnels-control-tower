@@ -138,6 +138,199 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 
 ## 5. Last Session Notes
 
+### 2026-11-29 — Backend v2, fase 3: shadow in CI e confronto automatico con la v1 (branch `backend-v2`)
+
+- **Diagnosi del ritardo degli aggiornamenti** (dati `gh run list`, ottobre-novembre): dal
+  2026-10-21 i cron GitHub partono con un ritardo sistematico. Il cron delle 08:15 UTC parte tra le
+  13:00 e le 18:00 UTC, quello delle 15:15 UTC tra le 16:00 e le 24:00 UTC. Non dipende dal
+  codice: il cron di GitHub non garantisce l'orario. Rimedio: un pianificatore esterno che chiama
+  il `workflow_dispatch` già presente in `deploy.yml` (nessuna modifica al file serve).
+- **Changed:**
+  - `.github/workflows/shadow-v2.yml` (nuovo) — parte con `workflow_run` al termine di ogni run
+    della v1 nata da cron o da avvio manuale/esterno (non dopo i deploy da push), più avvio
+    manuale. Passi: test pytest → `python -m pipeline --min-interval 100` → confronto → commit di
+    `public/traffic_data_v2.json` e `data/` con `[skip ci]` (nessun deploy innescato) e push con
+    riallineamento a `main` fino a 3 tentativi. Lo storico viene committato anche se la pipeline
+    fallisce, per poterlo analizzare. Stesse action major della produzione, Python 3.14.
+    `deploy.yml` **non toccato**.
+  - `pipeline/compare.py` (nuovo) — `python -m pipeline.compare`: confronta lo stato v1/v2 per
+    giorno e corridoio, salva `data/compare/AAAA-MM-GG/HHMM.json` e scrive una tabella Markdown
+    delle differenze nel riepilogo del job su GitHub.
+  - `pipeline/__main__.py` — `--min-interval MIN`: salta la run, senza rete né API, se lo
+    snapshot è più recente di MIN minuti.
+  - `tests/` — +6 test (82 in totale).
+- **Verified:**
+  - `python -m pytest` → ✅ **82 passed**.
+  - `python -m pipeline.compare` sui dati reali locali → **13/20** celle identiche, tabella delle 7
+    differenze corretta.
+  - `python -m pipeline --min-interval 600` → run saltata, nessuna chiamata API.
+  - YAML del workflow: `ruby -ryaml` → **PARSE OK**, trigger e 7 step riletti. `actionlint` non è
+    installato; il workflow **non è ancora stato eseguito su GitHub** (serve il merge su `main`).
+  - Sintassi di `gcloud scheduler jobs create http` (`--headers`, `--time-zone`,
+    `--message-body`) verificata con l'help del gcloud installato.
+  - `npm run lint` → ✅ **exit 0**; `npm run build` → ✅ **exit 0**, `index-yPGJ-QiY.css` 24,20 kB e
+    `index-DcSRazXG.js` 243,76 kB identici.
+- **Debt touched:** TD-13 (CI ora con test automatici sul backend).
+- **Blocked / needs decision (owner):**
+  1. Revisione e merge di `backend-v2` su `main`: i cron e i `workflow_run` partono solo dal branch
+     di default. Il merge non cambia la produzione: la UI e `traffic_data.json` restano alla v1.
+  2. Pianificatore esterno: token GitHub fine-grained (solo questo repo, permesso Actions in
+     scrittura) + un job che chiama
+     `POST /repos/angelocasablancalabs/tunnels-control-tower/actions/workflows/deploy.yml/dispatches`
+     con `{"ref":"main"}` alle 10:15 e alle 17:15 ora di Roma. I cron GitHub della v1 restano come
+     riserva fino al passaggio in produzione.
+  3. Costo API: con lo shadow attivo le chiamate Gemini per slot raddoppiano (v1 + v2).
+
+### 2026-11-29 — Backend v2: prime run reali, correzioni di dispatch e fonte RAV (branch `backend-v2`)
+
+- **Prima run reale** (22:01, prima delle correzioni): 7/7 fonti, 16 eventi validi, 0 scartati,
+  ~3,5 minuti. Problemi emersi dal confronto con la v1: (1) le deviazioni citate senza
+  informazioni sui mezzi pesanti diventavano blocchi (A40 Bonneville-Cluses: "Les déviations se
+  feront par le réseau secondaire"; la v1 aveva inventato una "RD 1205 aperta ai PL" assente dalla
+  fonte); (2) le chiusure di soli svincoli A32 (Borgone, Avigliana) segnavano BLOCCO sul Fréjus
+  anche a traforo aperto; (3) mancava RAV, gestore dell'A5 Aosta-Courmayeur.
+- **Decisione dell'owner:** applicare tutte e tre le correzioni.
+- **Changed:**
+  - `pipeline/models.py` — `HgvDetour.NON_INDICATA` (deviazione non qualificata per i 40-44t →
+    RESTRIZIONE) e `Kind.CHIUSURA_SVINCOLO` (mai blocco). La regola di blocco resta una sola:
+    CHIUSURA con deviazione VIETATA o ASSENTE.
+  - `pipeline/extract.py` — prompt: ASSENTE solo per i trafori o se la fonte esclude alternative,
+    VIETATA e APERTA solo se scritte esplicitamente, altrimenti NON_INDICATA; svincoli distinti
+    dalle tratte; per le immagini la citazione è la trascrizione delle celle. Invio delle immagini
+    con `ImageContent` (`resolution="high"`). Verifica citazioni più tollerante: stesse parole,
+    stesso ordine, a breve distanza (copre le tabelle-calendario SFTRF dove il modello unisce la
+    data in testa e la riga dell'orario).
+  - `pipeline/derive.py` — testi per "deviazione da verificare" e "chiuso solo lo svincolo".
+  - `pipeline/sources.py` / `pipeline/ingest.py` — fonte RAV `ravspa.it` di tipo `image_post`:
+    dall'elenco news si apre la "Pianificazione dei cantieri" più recente e se ne scarica la
+    tabella in immagine (WEBP, controllo del formato dai byte iniziali, massimo 8 MB).
+  - `tests/` — +11 test (77 in totale).
+  - Pagina SFTRF A43 verificata: nessun problema di JavaScript, la pagina scrive davvero
+    "Aucuns travaux ni aucunes fermetures prévus à ce jour".
+- **Verified:**
+  - Seconda run reale (22:09): 8/8 fonti (6 PDF, 1 immagine RAV da 57 kB), **18 eventi validi,
+    0 scartati**; 0 blocchi totali sul Monte Bianco (A40 ora "da verificare"); cantieri RAV
+    21-22/11 → 04/12 12:00 letti correttamente dalla tabella.
+  - Confronto per giorno con la v1 (`public/traffic_data.json` delle 17:55): **13/20 celle
+    identiche**; le 7 diverse danno ragione alla v2 (micro-fermate SFTRF del 5, 7 e 8/12 che la v1
+    ignorava; cantiere RAV che la v1 prolungava dal 5 all'8/12, oltre il 04/12). *Corretto
+    con `pipeline.compare`: il primo conteggio a mano, "14/20", riportato anche nel messaggio
+    del commit `457be13`, era sbagliato.*
+  - Citazioni HTML della run reale ricontrollate con il nuovo confronto: **10/10 ritrovate**.
+  - `python -m pytest` → ✅ **77 passed**; `npm run lint` → ✅ **exit 0**; `npm run build` →
+    ✅ **exit 0**, `index-yPGJ-QiY.css` 24,20 kB e `index-DcSRazXG.js` 243,76 kB identici.
+- **Debt touched:** TD-03.
+- **Blocked / needs decision:** `public/traffic_data_v2.json` e `data/history/` sono stati
+  generati in locale e **non sono committati**: la loro pubblicazione automatica è la fase 3
+  (shadow in CI accanto alla v1).
+
+### 2026-11-29 — Segreti fuori dal repository: `~/.config/tunnels-control-tower/secrets.env`
+
+- **Changed:**
+  - Stessa convenzione del progetto fleet-bridge: file locale
+    `~/.config/tunnels-control-tower/secrets.env` (permessi 600, **fuori dal repo**) creato con la
+    sola riga vuota `GEMINI_API_KEY=`, da completare dall'owner.
+  - `pipeline/__main__.py` — `load_secrets()`: ordine variabili native (secret della CI) >
+    `secrets.env` esterno > `.env` locale. I valori vuoti non contano, quindi il segnaposto non
+    nasconde una chiave scritta altrove. Su Windows il percorso è
+    `%USERPROFILE%\.config\tunnels-control-tower\secrets.env`. In più `--from-raw` su un file non
+    valido ora esce con un messaggio e exit 1, non con un traceback.
+  - `.env.example` (nuovo, tracciato) — modello con chiavi vuote e istruzioni.
+  - `tests/test_cli.py` — +3 test (precedenza, file assente, segnaposto vuoto).
+  - La pipeline v1 (`fetch_traffic.py`, `fetch_traffic_whitelist.py`) legge ancora solo `.env`:
+    non toccata, verrà rimossa nella fase 4.
+- **Verified:** `python -m pytest` → ✅ **66 passed**; `SECRETS_FILE` trovato (`is_file() == True`),
+  chiave ancora vuota; `npm run lint` → ✅ **exit 0**; `npm run build` → ✅ **exit 0**,
+  `index-yPGJ-QiY.css` 24,20 kB e `index-DcSRazXG.js` 243,76 kB identici.
+- **Debt touched:** TD-01 / R-1 (template `.env.example` committato, segreti fuori dal repo).
+- **Blocked / needs decision:** l'owner incolla la chiave e lancia `python -m pipeline`.
+
+### 2026-11-29 — Backend v2, fase 2: raccolta fonti, estrazione Gemini strutturata, pubblicazione (branch `backend-v2`)
+
+- **Decisione dell'owner:** confermata la regola "una chiusura notturna conta per lo stato del
+  giorno in cui inizia; la coda del mattino dopo colora solo la timeline".
+- **Changed:**
+  - `pipeline/ingest.py` — raccolta deterministica derivata da `fetch_traffic_whitelist.py`. Ogni
+    PDF conserva il proprio URL e quindi è citabile; i PDF su host fuori whitelist (es. CDN) citano
+    la pagina hub del gestore. L'anno corrente è un parametro, quindi la selezione è testabile. Una
+    fonte che fallisce non blocca le altre e ogni fonte ha il proprio report.
+  - `pipeline/sources.py` — whitelist delle 7 pagine (spostata qui), ognuna legata al suo corridoio.
+  - `pipeline/extract.py` — unico punto che chiama Gemini: Interactions API con `response_format`
+    (tipo text, `mime_type` JSON, schema generato da `Event`, senza `$ref`). Gli URL citabili sono
+    un `enum` limitato ai documenti scaricati. Orari in ora locale senza fuso: un "Z" o un offset
+    vengono rifiutati perché sposterebbero l'evento. Ogni evento è validato da solo: quelli non
+    validi vengono scartati con il motivo, i duplicati rimossi. Il prompt chiede solo fatti (niente
+    tassonomia, niente formati di durata). Per le pagine HTML la citazione viene cercata nel testo
+    scaricato; quelle non ritrovate sono segnalate, non scartate (decisione rimandata alla fase 3,
+    sui dati reali). Tre tentativi con attese di 10 e 20 s.
+  - `pipeline/publish.py` — scrittura atomica (file temporaneo + rinomina) e record di storico in
+    `data/history/AAAA-MM-GG/HHMM.json`: fonti, eventi, scarti, citazioni non ritrovate, risposta
+    grezza del modello.
+  - `pipeline/__main__.py` — `python -m pipeline` con `--dry-run`, `--from-raw FILE` (ricalcolo da
+    una risposta salvata, senza API), `--out` (default `public/traffic_data_v2.json`, **non**
+    il file di produzione), `--history-dir`. Lo snapshot **non** viene scritto se un corridoio non ha
+    nessuna fonte raggiunta (altrimenti risulterebbe falsamente "regolare") o se gli eventi scartati
+    sono più di quelli validi.
+  - `tests/` — +21 test: raccolta con rete simulata, schema, parsing, retry con client finto,
+    verifica delle citazioni, CLI `--from-raw` end-to-end.
+  - Pipeline v1, workflow e frontend **non toccati**.
+- **Verified:**
+  - `python -m pytest` → ✅ **63 passed** (1 DeprecationWarning interno a `google-genai` su Python 3.14).
+  - `python -m pipeline --dry-run` (rete reale) → ✅ **exit 0**: 7/7 fonti, 6 PDF (3.854 kB),
+    16.095 caratteri; scartato il PDF TMB del 2025.
+  - Run completa con Gemini **non eseguita**: su questo Mac non esiste `.env` con `GEMINI_API_KEY`.
+  - `npm run lint` → ✅ **exit 0**; `npm run build` → ✅ **exit 0**, `index-yPGJ-QiY.css` 24,20 kB e
+    `index-DcSRazXG.js` 243,76 kB, **identici** al baseline.
+  - Firma di `response_format` verificata sul sorgente dell'SDK installato (`google-genai` 2.31.0) e
+    sulla documentazione Google dell'output strutturato con la Interactions API.
+- **Debt touched:** TD-03 (validazione di schema e scrittura atomica ora nel percorso v2), TD-19 /
+  R-9 (Interactions API adottata nel backend v2).
+- **Blocked / needs decision:**
+  - Serve la chiave: l'owner crea `.env` con `GEMINI_API_KEY` e lancia `python -m pipeline`.
+  - `google-genai` 3.6.1 è su PyPI (salto di versione major rispetto alla 2.31.0 fissata):
+    aggiornarla è una decisione ASK FIRST, da valutare prima di mettere v2 in produzione.
+  - La pagina SFTRF A43 dà solo 608 caratteri: forse il contenuto è caricato via JavaScript. Da
+    controllare sulla prima risposta reale.
+
+### 2026-11-29 — Backend v2, fase 1: modello a eventi e calcolo deterministico (branch `backend-v2`)
+
+- **Decisioni dell'owner (2026-11-29):** riscrittura del backend nello stesso repo su branch
+  `backend-v2`; fonti **solo whitelist ufficiale** (niente Google Search); storico come **file JSON
+  nel repo**; frontend **solo adattato** al contratto v2; dipendenze **Pydantic + pytest approvate**.
+- **Changed:**
+  - `pipeline/models.py` — modello `Event` (corridoio, tratta, direzione, tipo, `start`/`end` in ora
+    di Roma, stato deviazione PL, strada, ritardo, descrizione, fonte con URL + citazione). Il modello
+    linguistico riporterà solo fatti; l'impatto è calcolato da `classify_impact` (blocco solo per
+    CHIUSURA con deviazione VIETATA/ASSENTE). Validazioni: `end > start`, CHIUSURA con stato
+    deviazione obbligatorio, deviazione APERTA con strada obbligatoria, ritardi coerenti, campi
+    sconosciuti rifiutati, fonte fuori whitelist rifiutata. Id stabile (hash di 12 caratteri) per
+    lo storico. Contratto di output `Snapshot` schema v2.
+  - `pipeline/derive.py` — eventi → 10 giorni. Regole: un evento conta per lo stato del giorno in
+    cui inizia, e di ogni giorno che tocca se dura più di 24 ore; la coda mattutina di una chiusura
+    notturna colora la timeline ma non cambia lo stato (parità con la UI v1). Fasce orarie in minuti
+    dalla mezzanotte (orologio locale, corrette nei giorni del cambio d'ora). Titoli, durate
+    "(durata: X ore)" e dettagli formattati in codice: le regole di formato escono dal prompt.
+    Produce anche i campi v1 `status`/`title`/`details`/`micro_stops`, così la UI attuale funziona
+    senza modifiche durante la transizione.
+  - `pipeline/sources.py` — whitelist dei 5 gestori (SFTRF, SITAF, TMB-GEIE, ATMB, SAV A5).
+  - `tests/` (42 test pytest), `pyproject.toml` (solo configurazione pytest),
+    `requirements.txt` (+ `pydantic==2.14.4`), nuovo `requirements-dev.txt` (`pytest==9.2.0`),
+    `.gitignore` (+ cache di pytest). Versioni verificate su PyPI il 2026-11-29.
+  - Nessun file esistente della pipeline v1 o del frontend è stato toccato.
+- **Verified:**
+  - `python -m pytest` (Python 3.14.7, `.venv` ricreato su macOS) → ✅ **42 passed**.
+  - `npm run lint` → ✅ **exit 0**, nessun output.
+  - `npm run build` → ✅ **exit 0**, `index-yPGJ-QiY.css` 24,20 kB e `index-DcSRazXG.js` 243,76 kB:
+    **identici** al baseline, quindi nessun token di classe è trapelato dai nuovi file (`AGENTS.md` §4.7).
+  - Runtime locale ora **Node v26.8.1** (dentro il range `>=24`); la CI resta su Node 24.
+- **Debt touched:** TD-02 (primi test automatici, sul backend), TD-03 (validazione di schema
+  pronta, da collegare nella fase 2), TD-11 (le soglie 19:00/08:00/21:00 non servono più nel
+  modello v2: verranno rimosse dalla UI nella fase 5).
+- **Blocked / needs decision:**
+  - Da confermare la regola "una chiusura notturna conta solo per il giorno in cui inizia".
+  - Prossimo passo: fase 2 (raccolta dalle fonti ufficiali + estrazione Gemini con output
+    strutturato). Fuori da questo branch resta il ritardo di 8-10 ore del cron GitHub.
+
 ### 2026-10-27 — Runner periodico del shadow test A/B (`auto_runner.py`)
 
 - **Changed:**

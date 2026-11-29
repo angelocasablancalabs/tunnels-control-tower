@@ -1,0 +1,5 @@
+# Development-only tools (tests). Verified PyPI-latest on 2026-11-29.
+#   python -m pip install -r requirements-dev.txt
+#   python -m pytest
+-r requirements.txt
+pytest==9.2.0

@@ -1,4 +1,4 @@
-# Python dependencies for fetch_traffic.py (offline traffic-data pipeline).
+# Python dependencies for the offline traffic-data pipeline (fetch_traffic.py, pipeline/).
 #
 # Pinned to the versions verified on 2026-10-16 — both were at PyPI-latest at that time.
 # Install into the project-local virtual environment (.venv), never into the global
@@ -14,3 +14,6 @@
 
 google-genai==2.31.0
 python-dotenv==1.2.4
+
+# Backend v2 (pipeline/models.py): schema validation. Verified PyPI-latest on 2026-11-29.
+pydantic==2.14.4
