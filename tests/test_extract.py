@@ -112,3 +112,40 @@ def test_extract_gives_up_after_max_attempts():
 def test_extract_refuses_empty_corpus():
     with pytest.raises(ValueError, match="nessun documento"):
         extract(Corpus([], []), today=TODAY, window_days=10, client=FakeClient([]), log=lambda *_: None)
+
+
+def test_quote_check_ignores_separators_and_line_breaks():
+    from pipeline.extract import unverified_quotes
+    from pipeline.models import Event
+
+    page = "Vendredi 4 décembre\nLe soir\nFrance → Italie\n22h30 – 23h15"
+    event = Event.model_validate(raw_event(
+        kind="MICRO_STOP", hgv_detour="NON_APPLICABILE",
+        start="2026-12-04T22:30", end="2026-12-04T23:15",
+        source={"url": URL, "quote": "Vendredi 4 décembre Le soir · France → Italie 22h30 – 23h15"},
+    ))
+    assert unverified_quotes([event], corpus(page)) == []
+
+
+def test_build_input_attaches_images():
+    from google.genai import interactions
+
+    from pipeline.extract import build_input
+
+    doc = Document("rav_a5", "RAV", "https://www.ravspa.it/news/p", "image", data=b"RIFF0000WEBP", mime_type="image/webp")
+    parts = build_input("prompt", Corpus(documents=[doc], reports=[]))
+    assert isinstance(parts[-1], interactions.ImageContent)
+    assert parts[-1].mime_type == "image/webp" and parts[-1].resolution == "high"
+
+
+def test_quote_found_accepts_stitched_calendar_rows_but_not_inventions():
+    from pipeline.extract import quote_found
+
+    page = (
+        "Vendredi 4 décembre\nLe matin · Les deux sens\nJusqu’à 06h00\n"
+        "Fermeture commencée le jeudi 3 décembre à 23h00.\nLe soir · France → Italie\n22h30 – 23h15"
+    )
+    assert quote_found("Vendredi 4 décembre Le soir · France → Italie 22h30 – 23h15", page)
+    assert not quote_found("Vendredi 4 décembre Le soir · Italie → France 21h00 – 23h15", page)
+    assert not quote_found("Samedi 5 décembre fermeture totale", page)
+    assert not quote_found("", page)

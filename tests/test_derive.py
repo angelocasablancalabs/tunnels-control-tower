@@ -211,3 +211,39 @@ def test_format_range_for_short_and_long_events(make_event):
 )
 def test_clip_uses_wall_clock_on_dst_days(make_event, day, start, end, expected):
     assert clip_to_day(make_event(start=start, end=end), day) == expected
+
+
+# --- deviazione non indicata e svincoli -------------------------------------
+
+
+def test_unknown_detour_is_restriction_to_verify(make_event):
+    event = make_event(
+        corridor="monte_bianco",
+        location="A40 Bonneville-Cluses",
+        direction="FR_IT",
+        start=datetime(2026, 11, 30, 21, 0),
+        end=datetime(2026, 12, 1, 5, 0),
+        hgv_detour="NON_INDICATA",
+        description="Chiusura notturna A40 tra Bonneville e Cluses",
+        source={"url": "https://www.atmb.com/calendrier", "quote": "Les déviations se feront par le réseau secondaire"},
+    )
+    day = build_corridor_day([event], date(2026, 11, 30))
+    assert day.status is Impact.RESTRIZIONE
+    assert day.segments == [seg(21, 0, 24, 0, "restricted")]
+    assert "praticabilità per i 40-44t da verificare" in day.details
+    assert day.details.endswith("fonte ATMB.")
+
+
+def test_interchange_closure_never_blocks(make_event):
+    event = make_event(
+        kind="CHIUSURA_SVINCOLO",
+        location="A32 svincolo di Borgone",
+        start=datetime(2026, 12, 2, 22, 30),
+        end=datetime(2026, 12, 3, 6, 0),
+        hgv_detour="NON_INDICATA",
+        description="Chiusura svincolo di Borgone",
+        source={"url": "https://www.sitaf.it/x.pdf", "quote": "svincolo di BORGONE entrambe 49 X 22:30 06:00"},
+    )
+    day = build_corridor_day([event], date(2026, 12, 2))
+    assert day.status is Impact.RESTRIZIONE
+    assert "chiuso solo lo svincolo: il transito sul corridoio prosegue" in day.details

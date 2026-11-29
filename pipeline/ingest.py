@@ -36,6 +36,8 @@ USER_AGENT = (
 )
 ACCEPT_HTML = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
 ACCEPT_PDF = "application/pdf,*/*;q=0.8"
+ACCEPT_IMAGE = "image/webp,image/png,image/jpeg,*/*;q=0.8"
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
 NETWORK_ERRORS = (HTTPError, URLError, OSError, ValueError)
 
 
@@ -44,9 +46,10 @@ class Document:
     source_key: str
     label: str
     url: str
-    kind: Literal["html", "pdf"]
+    kind: Literal["html", "pdf", "image"]
     text: str = ""
     data: bytes = b""
+    mime_type: str = ""
 
 
 @dataclass
@@ -271,7 +274,62 @@ def select_pdf_links(anchors, base_url, *, today: date, pattern=None, limit=MAX_
 # --------------------------------------------------------------------------
 
 
+def image_mime(data: bytes) -> str | None:
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "image/png"
+    if data[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    return None
+
+
+_IMG_SRC = re.compile(r"<img\b[^>]*?\bsrc=[\"']([^\"']+)[\"']", re.IGNORECASE)
+
+
+def main_image_url(markup: str, base_url: str) -> str | None:
+    """Prima immagine del corpo dell'articolo (WordPress: 'entry-content')."""
+    start = markup.find("entry-content")
+    match = _IMG_SRC.search(markup, start if start >= 0 else 0)
+    return urljoin(base_url, match.group(1)) if match else None
+
+
+def ingest_image_post(source: dict, *, fetch=fetch_bytes) -> tuple[list[Document], SourceReport]:
+    report = SourceReport(key=source["key"], url=source["url"])
+    raw, content_type, final_url, _ = fetch(source["url"])
+    posts = [
+        (urljoin(final_url, href), label)
+        for href, label in html_links(decode_html(raw, content_type))
+        if re.search(source["post_pattern"], href, re.IGNORECASE)
+    ]
+    if not posts:
+        report.notes.append("nessuna news corrispondente trovata nell'elenco")
+        return [], report
+
+    post_url, post_label = posts[0]  # l'elenco news è in ordine dal più recente
+    raw, content_type, final_post_url, _ = fetch(post_url)
+    image_url = main_image_url(decode_html(raw, content_type), final_post_url)
+    if not image_url:
+        report.notes.append(f"nessuna immagine nella news ({post_url})")
+        return [], report
+
+    data, _, _, truncated = fetch(image_url, accept=ACCEPT_IMAGE, max_bytes=MAX_IMAGE_BYTES)
+    mime = image_mime(data)
+    if truncated or not mime:
+        report.notes.append(f"immagine non valida o troppo grande, scartata ({image_url})")
+        return [], report
+
+    report.notes.append(f"immagine acquisita {len(data) // 1024} kB dalla news: {post_label[:90]}")
+    label = f"{source['label']} — {post_label[:120]}"
+    document = Document(source["key"], label, post_url, "image", data=data, mime_type=mime)
+    report.ok = True
+    return [document], report
+
+
 def ingest_source(source: dict, *, today: date, fetch=fetch_bytes) -> tuple[list[Document], SourceReport]:
+    if source["kind"] == "image_post":
+        return ingest_image_post(source, fetch=fetch)
+
     report = SourceReport(key=source["key"], url=source["url"])
     raw, content_type, final_url, truncated = fetch(source["url"])
     markup = decode_html(raw, content_type)
@@ -346,7 +404,9 @@ def ingest_all(*, today: date, sources=SOURCES, fetch=fetch_bytes, log=print) ->
 
         for note in report.notes:
             log(f"   · {note}")
-        log(f"   {'✓' if report.ok else '⚠️'} {report.text_chars} caratteri, {report.pdf_count} PDF")
+        images = sum(1 for d in docs if d.kind == "image")
+        extra = f", {images} immagine" if images else ""
+        log(f"   {'✓' if report.ok else '⚠️'} {report.text_chars} caratteri, {report.pdf_count} PDF{extra}")
         reports.append(report)
 
     return Corpus(documents=documents, reports=reports)

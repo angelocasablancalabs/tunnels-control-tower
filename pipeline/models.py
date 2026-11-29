@@ -42,6 +42,7 @@ class Direction(StrEnum):
 
 class Kind(StrEnum):
     CHIUSURA = "CHIUSURA"  # traforo, galleria o tratta chiusi al traffico
+    CHIUSURA_SVINCOLO = "CHIUSURA_SVINCOLO"  # solo uscita/ingresso: il transito prosegue
     MICRO_STOP = "MICRO_STOP"  # fermo tecnico breve (posa/rimozione cantiere)
     SENSO_UNICO_ALTERNATO = "SENSO_UNICO_ALTERNATO"
     CANTIERE = "CANTIERE"  # riduzione di corsia o lavori che rallentano i PL
@@ -53,6 +54,9 @@ class HgvDetour(StrEnum):
     APERTA = "APERTA"
     VIETATA = "VIETATA"
     ASSENTE = "ASSENTE"
+    # La fonte non dice se la deviazione è praticabile dai 40-44t (o ne cita una
+    # generica, es. "réseau secondaire"): non è un blocco certo, va verificato.
+    NON_INDICATA = "NON_INDICATA"
     NON_APPLICABILE = "NON_APPLICABILE"
 
 
@@ -66,7 +70,11 @@ IMPACT_RANK = {Impact.REGOLARE: 0, Impact.RESTRIZIONE: 1, Impact.BLOCCO_TOTALE: 
 
 
 def classify_impact(kind: Kind, hgv_detour: HgvDetour) -> Impact:
-    """Regola di dispatch unica: blocco solo se il 40-44t non ha alcun transito."""
+    """Regola di dispatch unica: blocco solo se il 40-44t non ha alcun transito.
+
+    Blocco = CHIUSURA con deviazione dichiarata VIETATA o ASSENTE. Tutto il resto
+    (deviazione aperta o non indicata, svincoli, micro-stop, cantieri) è restrizione.
+    """
     if kind is Kind.CHIUSURA and hgv_detour in (HgvDetour.VIETATA, HgvDetour.ASSENTE):
         return Impact.BLOCCO_TOTALE
     return Impact.RESTRIZIONE
@@ -126,6 +134,7 @@ class Event(BaseModel):
         if self.end <= self.start:
             raise ValueError("end deve essere successivo a start")
         if self.kind is Kind.CHIUSURA and self.hgv_detour is HgvDetour.NON_APPLICABILE:
+            # se la fonte tace sulla deviazione il valore corretto è NON_INDICATA
             raise ValueError("una CHIUSURA deve dichiarare lo stato della deviazione PL")
         if self.hgv_detour is HgvDetour.APERTA and not self.detour_road:
             raise ValueError("deviazione APERTA senza strada di deviazione")

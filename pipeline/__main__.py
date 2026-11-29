@@ -121,8 +121,9 @@ def run(argv=None) -> int:
     corpus = ingest_all(today=now.date())
     ok = sum(1 for r in corpus.reports if r.ok)
     pdfs = [d for d in corpus.documents if d.kind == "pdf"]
+    images = sum(1 for d in corpus.documents if d.kind == "image")
     print(f"\n📚 Fonti raggiunte {ok}/{len(corpus.reports)} · {len(pdfs)} PDF "
-          f"({sum(len(d.data) for d in pdfs) // 1024} kB) · "
+          f"({sum(len(d.data) for d in pdfs) // 1024} kB) · {images} immagini · "
           f"{sum(len(d.text) for d in corpus.documents)} caratteri di testo")
 
     missing = missing_corridors(corpus.reports)

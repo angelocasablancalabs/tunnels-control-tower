@@ -138,6 +138,47 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 
 ## 5. Last Session Notes
 
+### 2026-11-29 — Backend v2: prime run reali, correzioni di dispatch e fonte RAV (branch `backend-v2`)
+
+- **Prima run reale** (22:01, prima delle correzioni): 7/7 fonti, 16 eventi validi, 0 scartati,
+  ~3,5 minuti. Problemi emersi dal confronto con la v1: (1) le deviazioni citate senza
+  informazioni sui mezzi pesanti diventavano blocchi (A40 Bonneville-Cluses: "Les déviations se
+  feront par le réseau secondaire"; la v1 aveva inventato una "RD 1205 aperta ai PL" assente dalla
+  fonte); (2) le chiusure di soli svincoli A32 (Borgone, Avigliana) segnavano BLOCCO sul Fréjus
+  anche a traforo aperto; (3) mancava RAV, gestore dell'A5 Aosta-Courmayeur.
+- **Decisione dell'owner:** applicare tutte e tre le correzioni.
+- **Changed:**
+  - `pipeline/models.py` — `HgvDetour.NON_INDICATA` (deviazione non qualificata per i 40-44t →
+    RESTRIZIONE) e `Kind.CHIUSURA_SVINCOLO` (mai blocco). La regola di blocco resta una sola:
+    CHIUSURA con deviazione VIETATA o ASSENTE.
+  - `pipeline/extract.py` — prompt: ASSENTE solo per i trafori o se la fonte esclude alternative,
+    VIETATA e APERTA solo se scritte esplicitamente, altrimenti NON_INDICATA; svincoli distinti
+    dalle tratte; per le immagini la citazione è la trascrizione delle celle. Invio delle immagini
+    con `ImageContent` (`resolution="high"`). Verifica citazioni più tollerante: stesse parole,
+    stesso ordine, a breve distanza (copre le tabelle-calendario SFTRF dove il modello unisce la
+    data in testa e la riga dell'orario).
+  - `pipeline/derive.py` — testi per "deviazione da verificare" e "chiuso solo lo svincolo".
+  - `pipeline/sources.py` / `pipeline/ingest.py` — fonte RAV `ravspa.it` di tipo `image_post`:
+    dall'elenco news si apre la "Pianificazione dei cantieri" più recente e se ne scarica la
+    tabella in immagine (WEBP, controllo del formato dai byte iniziali, massimo 8 MB).
+  - `tests/` — +11 test (77 in totale).
+  - Pagina SFTRF A43 verificata: nessun problema di JavaScript, la pagina scrive davvero
+    "Aucuns travaux ni aucunes fermetures prévus à ce jour".
+- **Verified:**
+  - Seconda run reale (22:09): 8/8 fonti (6 PDF, 1 immagine RAV da 57 kB), **18 eventi validi,
+    0 scartati**; 0 blocchi totali sul Monte Bianco (A40 ora "da verificare"); cantieri RAV
+    21-22/11 → 04/12 12:00 letti correttamente dalla tabella.
+  - Confronto per giorno con la v1 (`public/traffic_data.json` delle 17:55): **14/20 celle
+    identiche**; le 6 diverse danno ragione alla v2 (micro-fermate SFTRF del 5, 7 e 8/12 che la v1
+    ignorava; cantiere RAV che la v1 prolungava oltre il 04/12).
+  - Citazioni HTML della run reale ricontrollate con il nuovo confronto: **10/10 ritrovate**.
+  - `python -m pytest` → ✅ **77 passed**; `npm run lint` → ✅ **exit 0**; `npm run build` →
+    ✅ **exit 0**, `index-yPGJ-QiY.css` 24,20 kB e `index-DcSRazXG.js` 243,76 kB identici.
+- **Debt touched:** TD-03.
+- **Blocked / needs decision:** `public/traffic_data_v2.json` e `data/history/` sono stati
+  generati in locale e **non sono committati**: la loro pubblicazione automatica è la fase 3
+  (shadow in CI accanto alla v1).
+
 ### 2026-11-29 — Segreti fuori dal repository: `~/.config/tunnels-control-tower/secrets.env`
 
 - **Changed:**

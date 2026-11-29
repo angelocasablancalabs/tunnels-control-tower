@@ -94,3 +94,40 @@ def test_ingest_all_survives_a_failing_source():
     assert [r.ok for r in corpus.reports] == [True, False]
     assert "fonte non disponibile" in corpus.reports[1].notes[0]
     assert corpus.urls == ["https://www.sftrf.fr/a"]
+
+
+# --- fonte "immagine in una news" (RAV) -------------------------------------
+
+WEBP = b"RIFF\x24\x00\x00\x00WEBPVP8 contenuto"
+RAV = {
+    "key": "rav_a5", "corridor": "monte_bianco", "label": "RAV",
+    "url": "https://www.ravspa.it/news", "kind": "image_post", "post_pattern": r"pianificazione-dei-cantieri",
+}
+NEWS = (
+    b'<a href="/news/altro">Altro</a>'
+    b'<a href="/news/pianificazione-dei-cantieri-aggiornamento-del-26-11-2026">27 Novembre Pianificazione</a>'
+    b'<a href="/news/pianificazione-dei-cantieri-aggiornamento-del-19-11-2026">20 Novembre Pianificazione</a>'
+)
+POST = (
+    b'<header><img src="/logo.png"></header><div class="entry-content">'
+    b'<figure><img decoding="async" width="2560" src="https://www.ravspa.it/up/piano.webp" srcset="x 300w"></figure></div>'
+)
+POST_URL = "https://www.ravspa.it/news/pianificazione-dei-cantieri-aggiornamento-del-26-11-2026"
+
+
+def test_image_post_takes_latest_post_and_its_main_image():
+    fetch = _fake_fetch({RAV["url"]: NEWS, POST_URL: POST, "https://www.ravspa.it/up/piano.webp": WEBP})
+    docs, report = ingest_source(RAV, today=TODAY, fetch=fetch)
+    assert [(d.kind, d.url, d.mime_type) for d in docs] == [("image", POST_URL, "image/webp")]
+    assert docs[0].data == WEBP
+    assert "27 Novembre Pianificazione" in docs[0].label
+    assert report.ok
+
+
+def test_image_post_without_matching_post_or_with_bad_image():
+    docs, report = ingest_source(RAV, today=TODAY, fetch=_fake_fetch({RAV["url"]: b"<a href='/news/x'>x</a>"}))
+    assert docs == [] and not report.ok
+
+    fetch = _fake_fetch({RAV["url"]: NEWS, POST_URL: POST, "https://www.ravspa.it/up/piano.webp": b"<html>404</html>"})
+    docs, report = ingest_source(RAV, today=TODAY, fetch=fetch)
+    assert docs == [] and any("immagine non valida" in n for n in report.notes)

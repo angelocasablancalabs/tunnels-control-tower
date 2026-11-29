@@ -92,7 +92,8 @@ Riporta solo fatti: la classificazione di impatto la calcola il sistema.
 
 CORRIDOI (campo corridor)
 - frejus: Traforo del Fréjus T4, A43 Maurienne, A32 Torino-Bardonecchia e relative deviazioni.
-- monte_bianco: Traforo del Monte Bianco, A40, RN205, A5 Aosta-Courmayeur e relative deviazioni.
+- monte_bianco: Traforo del Monte Bianco, A40, RN205, A5 (tratte SAV e RAV fino a Courmayeur)
+  e relative deviazioni.
 Eventi su strade diverse da queste: ignorali.
 
 UN EVENTO = UNA FINESTRA ORARIA CONTINUA
@@ -103,14 +104,20 @@ UN EVENTO = UNA FINESTRA ORARIA CONTINUA
 - Se il documento separa le due direzioni con orari diversi, crea un evento per direzione.
 
 CAMPI
-- kind: CHIUSURA (traforo, galleria o tratta chiusi al traffico); MICRO_STOP (fermo tecnico breve,
-  es. posa o rimozione cantiere); SENSO_UNICO_ALTERNATO; CANTIERE (riduzioni di corsia o lavori
-  che rallentano i mezzi pesanti).
-- hgv_detour, per le CHIUSURE: APERTA se il documento indica una deviazione percorribile dai 40-44t;
-  VIETATA se la deviazione è interdetta ai mezzi pesanti (limiti di peso o sagoma, "interdit aux PL");
-  ASSENTE se non esiste itinerario alternativo o il documento non ne indica uno.
+- kind: CHIUSURA (traforo, galleria o tratta autostradale chiusi al traffico); CHIUSURA_SVINCOLO
+  (chiusi solo uno svincolo, un'uscita o un ingresso, mentre la carreggiata resta aperta al
+  transito); MICRO_STOP (fermo tecnico breve, es. posa o rimozione cantiere); SENSO_UNICO_ALTERNATO;
+  CANTIERE (scambi di carreggiata, riduzioni di corsia o lavori che rallentano i mezzi pesanti).
+- hgv_detour, per CHIUSURA e CHIUSURA_SVINCOLO (attenzione: scegli in base a cosa È SCRITTO):
+  * ASSENTE: chiusura di un traforo (T4 o Monte Bianco), oppure il documento dice esplicitamente
+    che non esiste un itinerario alternativo.
+  * VIETATA: il documento dice esplicitamente che la deviazione è interdetta ai mezzi pesanti
+    (limiti di peso o sagoma, "interdit aux PL", "divieto di transito ai mezzi pesanti").
+  * APERTA: il documento dice esplicitamente che la deviazione è percorribile dai mezzi pesanti.
+  * NON_INDICATA: in tutti gli altri casi, cioè quando il documento non parla della deviazione o
+    la cita senza dire nulla sui mezzi pesanti (es. "déviation par le réseau secondaire").
   Per gli altri tipi: NON_APPLICABILE.
-- detour_road: strada di deviazione (es. "RD 1006"), obbligatoria se hgv_detour è APERTA.
+- detour_road: strada di deviazione (es. "RD 1006") se il documento la nomina; obbligatoria con APERTA.
 - delay_min / delay_max: ritardo stimato in minuti, solo se scritto nel documento; altrimenti null.
 - direction: IT_FR, FR_IT oppure ENTRAMBE (se il documento non distingue: ENTRAMBE).
 - location: opera o tratta (es. "Traforo T4", "A43 galleria d'Orelle").
@@ -118,7 +125,8 @@ CAMPI
   (es. "Chiusura notturna A43 galleria d'Orelle").
 - source.url: l'URL del documento da cui proviene l'evento, copiato da una riga "URL:" qui sotto.
 - source.quote: citazione testuale breve (10-600 caratteri) copiata parola per parola dal
-  documento, nella lingua originale, che dimostra l'evento.
+  documento, nella lingua originale, che dimostra l'evento. Per le immagini (tabelle) trascrivi
+  le celle della riga dell'evento separate da " | ".
 
 Se nel periodo non ci sono eventi, restituisci {{"events": []}}."""
 
@@ -135,6 +143,15 @@ def build_input(prompt: str, corpus: Corpus) -> list:
                 interactions.DocumentContent(
                     data=base64.b64encode(doc.data).decode("ascii"),
                     mime_type="application/pdf",
+                )
+            )
+        elif doc.kind == "image":
+            parts.append(interactions.TextContent(text=f"{header}\nL'immagine (tabella) è allegata subito dopo."))
+            parts.append(
+                interactions.ImageContent(
+                    data=base64.b64encode(doc.data).decode("ascii"),
+                    mime_type=doc.mime_type,
+                    resolution="high",  # tabella larga con testo piccolo
                 )
             )
         else:
@@ -184,21 +201,42 @@ def parse_events(raw_text: str) -> tuple[list[Event], list[dict]]:
 
 
 def _normalize(text: str) -> str:
-    text = text.lower().replace("’", "'").replace("‘", "'").replace("«", '"').replace("»", '"')
-    text = re.sub(r"[‐-―−]", "-", text)
-    return re.sub(r"\s+", " ", text).strip()
+    """Solo lettere e cifre: punteggiatura, separatori ("·", "|", trattini) e a capo
+    non contano, così una citazione che unisce due righe della pagina resta valida."""
+    return " ".join(re.findall(r"[^\W_]+", text.lower()))
+
+
+def quote_found(quote: str, page: str) -> bool:
+    """Le parole della citazione compaiono nella pagina nello stesso ordine e a breve
+    distanza. Copre il caso tipico delle tabelle-calendario, dove il modello unisce
+    l'intestazione del giorno con una riga più in basso."""
+    words, text = _normalize(quote).split(), _normalize(page).split()
+    if not words:
+        return False
+    max_span = 2 * len(words) + 10
+    for start, token in enumerate(text):
+        if token != words[0]:
+            continue
+        position, matched = start + 1, 1
+        while matched < len(words) and position < len(text) and position - start < max_span:
+            if text[position] == words[matched]:
+                matched += 1
+            position += 1
+        if matched == len(words):
+            return True
+    return False
 
 
 def unverified_quotes(events: list[Event], corpus: Corpus) -> list[str]:
-    """Id degli eventi da pagine HTML la cui citazione non compare nel testo scaricato.
+    """Id degli eventi da pagine HTML la cui citazione non si ritrova nel testo scaricato.
 
-    Le citazioni dai PDF non sono verificabili qui (il PDF va al modello in binario).
+    Le citazioni da PDF e immagini non sono verificabili qui (vanno al modello in binario).
     """
-    html_text = {d.url: _normalize(d.text) for d in corpus.documents if d.kind == "html"}
+    html_text = {d.url: d.text for d in corpus.documents if d.kind == "html"}
     return [
         e.id
         for e in events
-        if e.source.url in html_text and _normalize(e.source.quote) not in html_text[e.source.url]
+        if e.source.url in html_text and not quote_found(e.source.quote, html_text[e.source.url])
     ]
 
 

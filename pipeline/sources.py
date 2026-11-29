@@ -2,8 +2,10 @@
 
 Un evento è accettato solo se la sua fonte appartiene a uno di questi domini
 (o a un loro sottodominio). SOURCES elenca le pagine esatte da ispezionare:
-  kind="html" -> si usa il testo della pagina
-  kind="pdf"  -> la pagina è un hub: si scaricano i PDF del periodo
+  kind="html"       -> si usa il testo della pagina
+  kind="pdf"        -> la pagina è un hub: si scaricano i PDF del periodo
+  kind="image_post" -> la pagina è un elenco news: si apre la news più recente che
+                       rispetta post_pattern e se ne scarica l'immagine principale
 """
 
 from urllib.parse import urlparse
@@ -15,6 +17,7 @@ OFFICIAL_OPERATORS = {
     "tunnelmb.net": "TMB-GEIE",
     "atmb.com": "ATMB",
     "sav-a5.it": "SAV A5",
+    "ravspa.it": "RAV",
 }
 
 SOURCES = [
@@ -72,6 +75,16 @@ SOURCES = [
         "label": "SAV — A5: chiusure programmate",
         "url": "https://www.sav-a5.it/chiusure-programmate/",
         "kind": "html",
+    },
+    {
+        # RAV pubblica il piano cantieri come immagine (tabella) dentro una news
+        # aggiornata periodicamente: si apre la news più recente e se ne prende l'immagine.
+        "key": "rav_a5",
+        "corridor": "monte_bianco",
+        "label": "RAV — A5 Aosta-Courmayeur: pianificazione cantieri (immagine)",
+        "url": "https://www.ravspa.it/news",
+        "kind": "image_post",
+        "post_pattern": r"pianificazione-dei-cantieri",
     },
 ]
 

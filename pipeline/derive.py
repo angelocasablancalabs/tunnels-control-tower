@@ -130,7 +130,15 @@ def format_title(event: Event) -> str:
 
 def format_details(event: Event) -> str:
     parts = [f"{event.location}, {DIRECTION_IT[event.direction]}"]
-    if event.hgv_detour is HgvDetour.APERTA:
+    if event.kind is Kind.CHIUSURA_SVINCOLO:
+        parts.append("chiuso solo lo svincolo: il transito sul corridoio prosegue")
+    if event.hgv_detour is HgvDetour.NON_INDICATA:
+        road = f" su {event.detour_road}" if event.detour_road else ""
+        parts.append(
+            f"deviazione{road} senza indicazioni per i mezzi pesanti: "
+            "praticabilità per i 40-44t da verificare"
+        )
+    elif event.hgv_detour is HgvDetour.APERTA:
         detour = f"deviazione su {event.detour_road} aperta ai mezzi pesanti 40-44t"
         delay = format_delay(event)
         parts.append(f"{detour} ({delay})" if delay else detour)
