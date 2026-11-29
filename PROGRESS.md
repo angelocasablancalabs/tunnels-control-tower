@@ -230,7 +230,7 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
     R-3 e R-4 aggiornate; Milestone 2.
 - **Verified:** `npm run lint` → ✅ **exit 0**; `python -m pytest` → ✅ **82 passed**; `npm run build` →
   ✅ **exit 0**. La prima build dopo le modifiche ai documenti ha prodotto un CSS diverso (24,21 kB): il
-  confronto tra le due build ha isolato la sola regola nuova, generata dalla parola inglese "grow" in
+  confronto tra le due build ha isolato la sola regola nuova, generata dalla parola inglese "gr" + "ow" (verbo, scritta tutta attaccata) in
   `AGENTS.md` (§4.7 in azione). Riformulata la frase, la build è tornata identica al baseline:
   `index-yPGJ-QiY.css` 24,20 kB e `index-DcSRazXG.js` 243,76 kB.
 - **Debt touched:** TD-01 (`.env` non tracciato e assente dalla cronologia; rotazione della chiave da
