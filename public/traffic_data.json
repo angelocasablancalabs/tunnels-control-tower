@@ -1,8 +1,8 @@
 {
-  "last_updated": "2026-11-29 17:55",
+  "last_updated": "2026-11-29 23:09",
   "quick_status": {
-    "frejus_next_block": "Blocco Totale Notturno Traforo T4 Fréjus dalle 23:00 di lunedì 30 novembre alle 06:00 di martedì 1 dicembre (durata: 7 ore) in entrambi i sensi.",
-    "monte_bianco_next_block": "Nessun blocco totale imminente nei 10 giorni; prossima chiusura notturna totale TMB programmata il 14 dicembre 2026 dalle 22:00 alle 06:00 (durata: 8 ore). Transito aperto con cantiere di scambio carreggiata su A5 RAV."
+    "frejus_next_block": "Chiusura totale notturna T4 Fréjus in entrambe le direzioni dalle ore 23:00 del 30/11 alle ore 06:00 del 01/12 (durata: 7 ore) per manutenzione e lavori straordinari.",
+    "monte_bianco_next_block": "Nessun blocco previsto nei prossimi 10 giorni. Prossima chiusura totale notturna TMB programmata dalle ore 22:00 del 14/12 alle ore 06:00 del 15/12 (durata: 8 ore)."
   },
   "days": [
     {
@@ -11,14 +11,14 @@
       "is_today": true,
       "frejus": {
         "status": "REGOLARE",
-        "title": "Transito Regolare Traforo T4 Fréjus e assi A43 / A32",
-        "details": "Nessuna interruzione programmata per la notte corrente al Traforo T4. Viabilità regolare su autostrade A43 e A32 per mezzi pesanti 40-44t senza deviazioni obbligatorie né limitazioni di transito. Attivi consueti presidi di viabilità invernale.",
+        "title": "Transito Regolare",
+        "details": "Traforo T4 e autostrade di accesso (A43 Maurienne e A32 Torino-Bardonecchia) regolarmente transitabili per mezzi pesanti 40-44t. Nessuna interruzione programmata per la notte.",
         "micro_stops": ""
       },
       "monte_bianco": {
-        "status": "RESTRIZIONE",
-        "title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
-        "details": "Traforo del Monte Bianco TMB aperto e regolare senza chiusure notturne né senso unico alternato. Sull'asse autostradale A5 RAV (tra Aosta Ovest e innesto SS26dir) è attivo uno scambio di carreggiata con transito su corsia unica per senso di marcia a seguito della bonifica da frana rocciosa; la tratta è pienamente transitabile per bilici 40-44t con rallentamento stimato in +10/15 min.",
+        "status": "REGOLARE",
+        "title": "Transito Regolare",
+        "details": "Traforo TMB a doppio senso regolare. Autostrada A40, rampa RN205 e asse A5 interamente percorribili senza restrizioni di peso o transito per bilici 40-44t.",
         "micro_stops": ""
       }
     },
@@ -28,14 +28,14 @@
       "is_today": false,
       "frejus": {
         "status": "BLOCCO_TOTALE",
-        "title": "Blocco Totale Notturno Traforo T4 Fréjus 23:00-06:00 (durata: 7 ore)",
-        "details": "Chiusura totale del Traforo del Fréjus in entrambi i sensi di marcia dalle 23:00 alle 06:00 del mattino successivo per lavori di manutenzione e collaudo impianti SFTRF/SITAF. Nessun itinerario alternativo stradale disponibile per complessi 40-44t (Colle del Moncenisio chiuso per stagione invernale; deviazione RD 1006 interdetta ai mezzi pesanti >3.5t). Sosta e stoccaggio obbligatorio dei mezzi pesanti nelle aree di regolazione di Rieu Sec (lato Francia) e autoporto San Didero/Susa (lato Italia).",
+        "title": "Chiusura Notturna Totale T4 Fréjus 23:00-06:00 (durata: 7 ore)",
+        "details": "Interruzione totale della circolazione in entrambe le direzioni dalle 23:00 alle 06:00 del giorno successivo per lavori di manutenzione straordinaria SFTRF/SITAF. Nessun itinerario alternativo stradale praticabile per convogli 40-44t (viabilità locale e colli alpini vietati ai PL). Sosta obbligatoria o stoccaggio nelle aree dedicate.",
         "micro_stops": ""
       },
       "monte_bianco": {
-        "status": "RESTRIZIONE",
-        "title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
-        "details": "Traforo del Monte Bianco regolarmente aperto in entrambe le direzioni H24 (nessuna chiusura programmata). Rallentamento sull'asse di adduzione A5 RAV per cantiere di ripristino barriere a corsia unica tra Aosta Ovest e SS26dir (+10/15 min), pienamente transitabile per bilici 40-44t Euro 6.",
+        "status": "REGOLARE",
+        "title": "Transito Regolare",
+        "details": "Traforo TMB regolarmente operativo per bilici 40-44t Euro 6 senza cantieri bloccanti né sensi unici alternati. Corridoio consigliato in alternativa notturna al Fréjus.",
         "micro_stops": ""
       }
     },
@@ -45,14 +45,14 @@
       "is_today": false,
       "frejus": {
         "status": "BLOCCO_TOTALE",
-        "title": "Blocco Totale Notturno Traforo T4 Fréjus 23:00-06:00 (durata: 7 ore)",
-        "details": "Traforo T4 chiuso totalmente nei due sensi fino alle 06:00 e nuova chiusura totale notturna programmata dalle 23:00 alle 06:00 del 2 dicembre per lavori SFTRF/SITAF. Transito transalpino completamente precluso ai carichi 40-44t. Nessuna deviazione locale praticabile (RD 1006 e valichi chiusi/interdetti ai PL); stoccaggio obbligatorio presso le aree di regolazione di Rieu Sec e San Didero.",
+        "title": "Chiusura Notturna Totale T4 Fréjus 23:00-06:00 (durata: 7 ore)",
+        "details": "Traforo T4 chiuso in entrambi i sensi di marcia dalle ore 23:00 fino alle ore 06:00 del 02/12 per interventi tecnici. Transito interdetto ai mezzi pesanti 40-44t senza deviazione compatibile.",
         "micro_stops": ""
       },
       "monte_bianco": {
-        "status": "RESTRIZIONE",
-        "title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
-        "details": "Traforo del Monte Bianco aperto e regolare sia di giorno che di notte (nessuna chiusura programmata GEIE-TMB). Corsia singola per senso di marcia su raccordo A5 RAV tra Aosta Ovest e svincolo SS26dir (+10/15 min), autorizzata ai mezzi industriali 40-44t.",
+        "status": "REGOLARE",
+        "title": "Transito Regolare",
+        "details": "Nessuna interruzione programmata al TMB. Viabilità regolare lungo l'adduzione A40 (settore Vuache regolare) e RN205.",
         "micro_stops": ""
       }
     },
@@ -62,14 +62,14 @@
       "is_today": false,
       "frejus": {
         "status": "BLOCCO_TOTALE",
-        "title": "Blocco Totale Notturno Traforo T4 Fréjus 23:00-06:00 (durata: 7 ore)",
-        "details": "Chiusura totale del Traforo del Fréjus in entrambe le direzioni di marcia dalle 23:00 alle 06:00 del 3 dicembre (durata: 7 ore) per interventi tecnici straordinari. Nessun corridoio alternativo aperto ai bilici 40-44t in Maurienne o Val Susa. Fermo obbligatorio con stoccaggio e dosaggio dei convogli a Rieu Sec e Susa/San Didero.",
+        "title": "Chiusura Notturna Totale T4 Fréjus 23:00-06:00 (durata: 7 ore)",
+        "details": "Chiusura completa della canna stradale tra Modane e Bardonecchia dalle ore 23:00 alle ore 06:00 del 03/12 in entrambi i sensi. Circolazione vietata ai PL 40-44t.",
         "micro_stops": ""
       },
       "monte_bianco": {
-        "status": "RESTRIZIONE",
-        "title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
-        "details": "Traforo del Monte Bianco TMB pienamente operativo H24 senza interruzioni né senso unico alternato. Sull'A5 RAV permane la riduzione a corsia singola per senso di marcia tra Aosta Ovest e bivio SS26dir (+10/15 min) per monitoraggio e barriere protettive, autorizzata ai carichi 40-44t.",
+        "status": "REGOLARE",
+        "title": "Transito Regolare",
+        "details": "Traforo del Monte Bianco operativo a regime normale senza chiusure notturne né micro-interruzioni tecniche.",
         "micro_stops": ""
       }
     },
@@ -79,14 +79,14 @@
       "is_today": false,
       "frejus": {
         "status": "BLOCCO_TOTALE",
-        "title": "Blocco Totale Notturno Traforo T4 Fréjus 23:00-06:00 (durata: 7 ore)",
-        "details": "Quarta notte di chiusura totale programmata del Traforo T4 Fréjus dalle 23:00 alle 06:00 del 4 dicembre (durata: 7 ore) in entrambi i sensi. Assenza totale di detours transitabili per mezzi 40-44t (viabilità locale RD 1006 interdetta ai mezzi pesanti). Sosta obbligatoria nelle aree di accumulo e regolazione.",
+        "title": "Chiusura Notturna Totale T4 Fréjus 23:00-06:00 (durata: 7 ore)",
+        "details": "Interruzione totale programmata della circolazione al Traforo del Fréjus in entrambe le direzioni dalle 23:00 alle 06:00 del 04/12. Impraticabile per trasporti pesanti 40-44t.",
         "micro_stops": ""
       },
       "monte_bianco": {
-        "status": "RESTRIZIONE",
-        "title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
-        "details": "Traforo del Monte Bianco aperto e regolare per l'intera giornata e la notte. Sul raccordo autostradale A5 RAV Aosta Ovest-SS26dir corsia singola attiva (+10/15 min), perfettamente compatibile con carichi 40-44t ordinari e a temperatura controllata.",
+        "status": "REGOLARE",
+        "title": "Transito Regolare",
+        "details": "Transito regolare al traforo e lungo la direttrice A40 / RN205 / A5.",
         "micro_stops": ""
       }
     },
@@ -95,15 +95,15 @@
       "day_name": "Venerdì",
       "is_today": false,
       "frejus": {
-        "status": "RESTRIZIONE",
-        "title": "Riapertura T4 Fréjus e restringimento corsia A32 Salbertrand-Oulx 00:00-24:00 (+20/30 min)",
-        "details": "La chiusura totale notturna del traforo termina alle ore 06:00 con riapertura completa della canna transalpina T4 nei due sensi. Nella notte successiva non sono previsti blocchi totali del tunnel. Sull'autostrada A32 è attiva una riduzione di carreggiata tra Salbertrand e la circonvallazione di Oulx (pk 61+550) con rallentamenti stimati in +20/30 min; tratta regolarmente aperta ai mezzi pesanti 40-44t senza deviazioni su SS24.",
+        "status": "REGOLARE",
+        "title": "Transito Regolare",
+        "details": "Riapertura ore 06:00 completata; nessuna chiusura notturna totale prevista per la notte tra venerdì e sabato. Traffico pesante 40-44t regolare su A43 e A32.",
         "micro_stops": ""
       },
       "monte_bianco": {
-        "status": "RESTRIZIONE",
-        "title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
-        "details": "Traforo Monte Bianco regolarmente aperto. Transito scorrevole su RN205 e A40; rallentamenti circoscritti su A5 RAV per cantiere di protezione versante con corsia singola (+10/15 min), aperto ai mezzi pesanti.",
+        "status": "REGOLARE",
+        "title": "Transito Regolare",
+        "details": "Nessuna interruzione programmata TMB-GEIE. Rampa di accesso Les Égratz e tunnel Vuache regolarmente aperti ai mezzi pesanti.",
         "micro_stops": ""
       }
     },
@@ -113,14 +113,14 @@
       "is_today": false,
       "frejus": {
         "status": "REGOLARE",
-        "title": "Transito Regolare Asse Fréjus T4 / A43 / A32",
-        "details": "Nessuna chiusura programmata al Traforo del Fréjus T4 né diurna né notturna. Circolazione regolare su autostrade A43 Maurienne e A32 senza deviazioni obbligatorie né restrizioni al transito dei mezzi pesanti 40-44t.",
+        "title": "Transito Regolare",
+        "details": "Nessun cantiere con deviazione né chiusure notturne. Transito regolare attraverso il T4 e su entrambi i versanti autostradali.",
         "micro_stops": ""
       },
       "monte_bianco": {
-        "status": "RESTRIZIONE",
-        "title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
-        "details": "Traforo del Monte Bianco TMB aperto e regolare su entrambe le direttrici. Sull'adduzione A5 RAV cantiere attivo a corsia singola per senso di marcia (+10/15 min), transitabile per tutti i veicoli commerciali fino a 44t.",
+        "status": "REGOLARE",
+        "title": "Transito Regolare",
+        "details": "Circolazione regolare in entrambe le direzioni senza limitazioni o cantieri bloccanti.",
         "micro_stops": ""
       }
     },
@@ -130,14 +130,14 @@
       "is_today": false,
       "frejus": {
         "status": "REGOLARE",
-        "title": "Transito Regolare Asse Fréjus T4 / A43 / A32",
-        "details": "Infrastrutture di traforo T4 e assi autostradali A43 / A32 regolarmente aperte e prive di cantieri bloccanti. Nota logistica: vigono i divieti festivi ordinari di circolazione per mezzi >7.5t in Francia e Italia, con libera circolazione per carichi deperibili ATP autorizzati.",
+        "title": "Transito Regolare",
+        "details": "Nessun blocco del traforo né dei raccordi A43/A32. Circolazione regolare al netto dei divieti festivi standard di circolazione mezzi pesanti in vigore nei due Paesi.",
         "micro_stops": ""
       },
       "monte_bianco": {
-        "status": "RESTRIZIONE",
-        "title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
-        "details": "Tunnel Monte Bianco aperto e operativo senza chiusure. Cantiere fisso su A5 RAV con scambio di carreggiata (+10/15 min); transito consentito ai bilici 40-44t autorizzati o con esenzione merci deperibili.",
+        "status": "REGOLARE",
+        "title": "Transito Regolare",
+        "details": "Traforo TMB e raccordi autostradali ATMB / RAV aperti a flusso continuo.",
         "micro_stops": ""
       }
     },
@@ -147,14 +147,14 @@
       "is_today": false,
       "frejus": {
         "status": "REGOLARE",
-        "title": "Transito Regolare Asse Fréjus T4 / A43 / A32",
-        "details": "Traforo del Fréjus e tratte autostradali A43 / A32 aperte e regolarmente percorribili nei due sensi di marcia. Nessuna chiusura notturna programmata per la notte corrente (il prossimo blocco notturno totale SFTRF è previsto giovedì 10 dicembre).",
+        "title": "Transito Regolare",
+        "details": "Traforo T4 regolarmente aperto per la notte tra 07/12 e 08/12 (la successiva chiusura programmata SFTRF riprende giovedì 10/12). Autostrade A43 e A32 prive di deviazioni per mezzi 40-44t.",
         "micro_stops": ""
       },
       "monte_bianco": {
-        "status": "RESTRIZIONE",
-        "title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
-        "details": "Traforo del Monte Bianco TMB operativo regolarmente senza alcuna interruzione notturna né senso alternato. Rallentamenti moderati su A5 RAV tra Aosta Ovest e raccordo SS26dir per corsia unica di marcia (+10/15 min), praticabile dai 40-44t.",
+        "status": "REGOLARE",
+        "title": "Transito Regolare",
+        "details": "Transito regolare senza interruzioni; la finestra di manutenzione straordinaria TMB riprenderà dal 14/12.",
         "micro_stops": ""
       }
     },
@@ -164,14 +164,14 @@
       "is_today": false,
       "frejus": {
         "status": "REGOLARE",
-        "title": "Transito Regolare Asse Fréjus T4 / A43 / A32",
-        "details": "Traforo T4 e assi di adduzione A43 Maurienne e A32 pienamente aperti e scorrevoli senza chiusure. Nota logistica: festività dell'Immacolata Concezione con divieto festivo di circolazione per mezzi pesanti >7.5t in Italia (09:00-22:00); i veicoli con trasporto merci deperibili in regime ATP e provvisti di deroga transitano regolarmente.",
+        "title": "Transito Regolare",
+        "details": "Traforo T4 e assi di adduzione A43 Maurienne e A32 completamente transitabili per i 40-44t.",
         "micro_stops": ""
       },
       "monte_bianco": {
-        "status": "RESTRIZIONE",
-        "title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
-        "details": "Traforo del Monte Bianco aperto regolarmente H24. Sul raccordo autostradale A5 RAV corsia singola attiva (+10/15 min), percorribile dai complessi 40-44t deperibili e derogati durante la festività.",
+        "status": "REGOLARE",
+        "title": "Transito Regolare",
+        "details": "Circolazione regolare in entrambe le direzioni di marcia senza micro-stop né sensi unici alternati programmati.",
         "micro_stops": ""
       }
     }
