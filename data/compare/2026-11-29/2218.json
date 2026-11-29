@@ -1,0 +1,189 @@
+{
+  "v1_last_updated": "2026-11-29 17:55",
+  "v2_last_updated": "2026-11-29 22:18",
+  "v2_generated_at": "2026-11-29T22:18:06.958109+01:00",
+  "cells": 20,
+  "matches": 13,
+  "rows": [
+    {
+      "date": "2026-11-29",
+      "corridor": "frejus",
+      "v1_status": "REGOLARE",
+      "v2_status": "REGOLARE",
+      "match": true,
+      "v1_title": "Transito Regolare Traforo T4 Fréjus e assi A43 / A32",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-11-29",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
+      "v2_title": "Cantiere per distacco materiale roccioso su A5 Aosta-Monte Bianco tra km 116+900 e km 130+950 dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-11-30",
+      "corridor": "frejus",
+      "v1_status": "BLOCCO_TOTALE",
+      "v2_status": "BLOCCO_TOTALE",
+      "match": true,
+      "v1_title": "Blocco Totale Notturno Traforo T4 Fréjus 23:00-06:00 (durata: 7 ore)",
+      "v2_title": "Chiusura notturna programmata del Traforo del Fréjus in entrambe le direzioni 23:00-06:00 (durata: 7 ore)"
+    },
+    {
+      "date": "2026-11-30",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
+      "v2_title": "Cantiere per distacco materiale roccioso su A5 Aosta-Monte Bianco tra km 116+900 e km 130+950 dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-01",
+      "corridor": "frejus",
+      "v1_status": "BLOCCO_TOTALE",
+      "v2_status": "BLOCCO_TOTALE",
+      "match": true,
+      "v1_title": "Blocco Totale Notturno Traforo T4 Fréjus 23:00-06:00 (durata: 7 ore)",
+      "v2_title": "Chiusura notturna programmata del Traforo del Fréjus in entrambe le direzioni 23:00-06:00 (durata: 7 ore)"
+    },
+    {
+      "date": "2026-12-01",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
+      "v2_title": "Cantiere per distacco materiale roccioso su A5 Aosta-Monte Bianco tra km 116+900 e km 130+950 dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-02",
+      "corridor": "frejus",
+      "v1_status": "BLOCCO_TOTALE",
+      "v2_status": "BLOCCO_TOTALE",
+      "match": true,
+      "v1_title": "Blocco Totale Notturno Traforo T4 Fréjus 23:00-06:00 (durata: 7 ore)",
+      "v2_title": "Chiusura notturna programmata del Traforo del Fréjus in entrambe le direzioni 23:00-06:00 (durata: 7 ore)"
+    },
+    {
+      "date": "2026-12-02",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
+      "v2_title": "Cantiere per distacco materiale roccioso su A5 Aosta-Monte Bianco tra km 116+900 e km 130+950 dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-03",
+      "corridor": "frejus",
+      "v1_status": "BLOCCO_TOTALE",
+      "v2_status": "BLOCCO_TOTALE",
+      "match": true,
+      "v1_title": "Blocco Totale Notturno Traforo T4 Fréjus 23:00-06:00 (durata: 7 ore)",
+      "v2_title": "Chiusura notturna programmata del Traforo del Fréjus in entrambe le direzioni 23:00-06:00 (durata: 7 ore)"
+    },
+    {
+      "date": "2026-12-03",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
+      "v2_title": "Cantiere per distacco materiale roccioso su A5 Aosta-Monte Bianco tra km 116+900 e km 130+950 dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-04",
+      "corridor": "frejus",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Riapertura T4 Fréjus e restringimento corsia A32 Salbertrand-Oulx 00:00-24:00 (+20/30 min)",
+      "v2_title": "Chiusura notturna tratta Susa - Oulx Ovest sull'autostrada A32 in direzione Bardonecchia 22:00-06:00 (durata: 8 ore)"
+    },
+    {
+      "date": "2026-12-04",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
+      "v2_title": "Cantiere per distacco materiale roccioso su A5 Aosta-Monte Bianco tra km 116+900 e km 130+950 dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-05",
+      "corridor": "frejus",
+      "v1_status": "REGOLARE",
+      "v2_status": "RESTRIZIONE",
+      "match": false,
+      "v1_title": "Transito Regolare Asse Fréjus T4 / A43 / A32",
+      "v2_title": "Interruzione breve della circolazione al Traforo del Fréjus in direzione Italia per operazioni di balisaggio 04:30-05:15 (durata: 45 min)"
+    },
+    {
+      "date": "2026-12-05",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "REGOLARE",
+      "match": false,
+      "v1_title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-06",
+      "corridor": "frejus",
+      "v1_status": "REGOLARE",
+      "v2_status": "REGOLARE",
+      "match": true,
+      "v1_title": "Transito Regolare Asse Fréjus T4 / A43 / A32",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-06",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "REGOLARE",
+      "match": false,
+      "v1_title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-07",
+      "corridor": "frejus",
+      "v1_status": "REGOLARE",
+      "v2_status": "RESTRIZIONE",
+      "match": false,
+      "v1_title": "Transito Regolare Asse Fréjus T4 / A43 / A32",
+      "v2_title": "Interruzione breve della circolazione al Traforo del Fréjus in direzione Italia per operazioni di balisaggio 22:30-23:15 (durata: 45 min)"
+    },
+    {
+      "date": "2026-12-07",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "REGOLARE",
+      "match": false,
+      "v1_title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-08",
+      "corridor": "frejus",
+      "v1_status": "REGOLARE",
+      "v2_status": "RESTRIZIONE",
+      "match": false,
+      "v1_title": "Transito Regolare Asse Fréjus T4 / A43 / A32",
+      "v2_title": "Interruzione breve della circolazione al Traforo del Fréjus in direzione Italia per operazioni di balisaggio 04:30-05:15 (durata: 45 min)"
+    },
+    {
+      "date": "2026-12-08",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "REGOLARE",
+      "match": false,
+      "v1_title": "Scambio di carreggiata A5 RAV Aosta Ovest-SS26dir 00:00-24:00 (+10/15 min)",
+      "v2_title": "Transito Regolare"
+    }
+  ]
+}
