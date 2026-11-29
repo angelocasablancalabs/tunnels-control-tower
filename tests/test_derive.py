@@ -1,0 +1,213 @@
+from datetime import date, datetime, timedelta
+
+import pytest
+
+from pipeline.derive import (
+    build_corridor_day,
+    build_snapshot,
+    clip_to_day,
+    format_duration,
+    format_range,
+)
+from pipeline.models import Impact, Segment
+
+NOW = datetime(2026, 11, 29, 9, 15)  # domenica mattina, ora di Roma
+
+
+def seg(start_h, start_m, end_h, end_m, kind):
+    return Segment(start_min=start_h * 60 + start_m, end_min=end_h * 60 + end_m, type=kind)
+
+
+# --- chiusura notturna: il caso più frequente ------------------------------
+
+
+def test_night_closure_blocks_start_day_and_colours_next_morning(make_event):
+    night = make_event()  # 30/11 23:00 -> 01/12 06:00, nessun itinerario PL
+
+    monday = build_corridor_day([night], date(2026, 11, 30))
+    assert monday.status is Impact.BLOCCO_TOTALE
+    assert monday.segments == [seg(23, 0, 24, 0, "closed")]
+    assert monday.title == "Chiusura totale notturna Traforo T4 23:00-06:00 (durata: 7 ore)"
+    assert monday.event_ids == [night.id]
+
+    tuesday = build_corridor_day([night], date(2026, 12, 1))
+    assert tuesday.status is Impact.REGOLARE  # la coda non cambia lo stato
+    assert tuesday.title == "Transito Regolare"
+    assert tuesday.segments == [seg(0, 0, 6, 0, "closed")]
+
+
+def test_repeated_nights_are_separate_events(make_event):
+    nights = [
+        make_event(
+            start=datetime(2026, 11, 30, 23, 0) + timedelta(days=i),
+            end=datetime(2026, 12, 1, 6, 0) + timedelta(days=i),
+        )
+        for i in range(4)
+    ]
+    snap = build_snapshot(nights, NOW)
+    by_date = {d.date: d.frejus for d in snap.days}
+
+    for i in range(4):
+        assert by_date[date(2026, 11, 30) + timedelta(days=i)].status is Impact.BLOCCO_TOTALE
+    assert by_date[date(2026, 12, 4)].status is Impact.REGOLARE
+    assert by_date[date(2026, 12, 4)].segments == [seg(0, 0, 6, 0, "closed")]
+    assert by_date[date(2026, 12, 2)].segments == [seg(0, 0, 6, 0, "closed"), seg(23, 0, 24, 0, "closed")]
+
+
+# --- restrizioni, micro-stop, precedenza -----------------------------------
+
+
+def test_closure_with_open_detour_is_restriction_with_detour_details(make_event):
+    event = make_event(
+        location="A43 galleria Orelle",
+        start=datetime(2026, 12, 2, 21, 0),
+        end=datetime(2026, 12, 3, 6, 0),
+        hgv_detour="APERTA",
+        detour_road="RD 1006",
+        delay_min=45,
+        delay_max=60,
+        description="Chiusura notturna A43 galleria Orelle",
+    )
+    day = build_corridor_day([event], date(2026, 12, 2))
+    assert day.status is Impact.RESTRIZIONE
+    assert day.segments == [seg(21, 0, 24, 0, "restricted")]
+    assert "RD 1006 aperta ai mezzi pesanti 40-44t (+45/60 min)" in day.details
+    assert day.details.endswith("fonte SFTRF.")
+
+
+def test_micro_stops_feed_legacy_field_and_timeline(make_event):
+    stops = [
+        make_event(
+            kind="MICRO_STOP",
+            direction="FR_IT",
+            start=datetime(2026, 11, 29, h, m),
+            end=datetime(2026, 11, 29, h2, m2),
+            description="Stop tecnico posa cantiere Tube 1",
+        )
+        for h, m, h2, m2 in ((4, 30, 5, 15), (22, 30, 23, 15))
+    ]
+    day = build_corridor_day(stops, date(2026, 11, 29))
+    assert day.status is Impact.RESTRIZIONE
+    assert day.micro_stops == (
+        "Stop tecnico 04:30-05:15 (direzione Francia → Italia); "
+        "Stop tecnico 22:30-23:15 (direzione Francia → Italia)"
+    )
+    assert day.segments == [seg(4, 30, 5, 15, "micro"), seg(22, 30, 23, 15, "micro")]
+
+
+def test_block_wins_over_restriction_for_status_and_title(make_event):
+    restriction = make_event(
+        kind="SENSO_UNICO_ALTERNATO",
+        hgv_detour="NON_APPLICABILE",
+        start=datetime(2026, 11, 30, 8, 0),
+        end=datetime(2026, 11, 30, 12, 0),
+        description="Senso unico alternato T4",
+    )
+    block = make_event()
+    day = build_corridor_day([restriction, block], date(2026, 11, 30))
+    assert day.status is Impact.BLOCCO_TOTALE
+    assert day.title.startswith("Chiusura totale notturna")
+    assert day.event_ids == [block.id, restriction.id]
+    assert len(day.details.split(" · ")) == 2
+
+
+def test_overlapping_segments_of_same_type_are_merged(make_event):
+    a = make_event(start=datetime(2026, 11, 30, 21, 0), end=datetime(2026, 11, 30, 23, 30))
+    b = make_event(location="A43 Charmaix", start=datetime(2026, 11, 30, 23, 0), end=datetime(2026, 12, 1, 6, 0))
+    day = build_corridor_day([a, b], date(2026, 11, 30))
+    assert day.segments == [seg(21, 0, 24, 0, "closed")]
+
+
+# --- eventi di più giorni ---------------------------------------------------
+
+
+def test_multi_day_event_attaches_to_every_day_it_touches(make_event):
+    works = make_event(
+        location="A32 Susa-Oulx",
+        kind="CANTIERE",
+        hgv_detour="NON_APPLICABILE",
+        start=datetime(2026, 11, 25, 8, 0),  # iniziato prima della finestra
+        end=datetime(2026, 12, 2, 18, 0),
+        description="Restringimento di carreggiata A32",
+    )
+    snap = build_snapshot([works], NOW)
+    statuses = {d.date: d.frejus.status for d in snap.days}
+    for d in (date(2026, 11, 29), date(2026, 12, 1), date(2026, 12, 2)):
+        assert statuses[d] is Impact.RESTRIZIONE
+    assert statuses[date(2026, 12, 3)] is Impact.REGOLARE
+    assert "dal 25/11 08:00 al 02/12 18:00" in snap.days[0].frejus.title
+
+
+# --- finestra e snapshot ----------------------------------------------------
+
+
+def test_snapshot_window_today_and_filtering(make_event):
+    outside = make_event(start=datetime(2026, 12, 20, 23, 0), end=datetime(2026, 12, 21, 6, 0))
+    past = make_event(start=datetime(2026, 11, 20, 23, 0), end=datetime(2026, 11, 21, 6, 0))
+    tail = make_event(start=datetime(2026, 11, 28, 23, 0), end=datetime(2026, 11, 29, 6, 0))
+    snap = build_snapshot([outside, past, tail, make_event(), make_event()], NOW)
+
+    assert snap.last_updated == "2026-11-29 09:15"
+    assert [d.date for d in snap.days][0] == date(2026, 11, 29)
+    assert len(snap.days) == 10
+    assert [d.is_today for d in snap.days].count(True) == 1 and snap.days[0].is_today
+    assert snap.days[0].day_name == "Domenica"
+    assert {e.id for e in snap.events} == {tail.id, make_event().id}  # duplicato rimosso
+    assert snap.days[0].frejus.status is Impact.REGOLARE
+    assert snap.days[0].frejus.segments == [seg(0, 0, 6, 0, "closed")]
+
+
+def test_quick_status(make_event):
+    snap = build_snapshot([make_event()], NOW)
+    assert snap.quick_status.frejus_next_block == (
+        "30/11: Chiusura totale notturna Traforo T4 23:00-06:00 (durata: 7 ore)"
+    )
+    assert snap.quick_status.monte_bianco_next_block == "Nessun blocco totale nei prossimi 10 giorni"
+
+
+def test_snapshot_json_keeps_v1_fields_read_by_the_ui(make_event):
+    payload = build_snapshot([make_event()], NOW).model_dump(mode="json")
+    assert payload["schema_version"] == 2
+    assert {"last_updated", "quick_status", "days"} <= payload.keys()
+    day = payload["days"][1]
+    assert day["date"] == "2026-11-30"
+    assert {"date", "day_name", "is_today", "frejus", "monte_bianco"} <= day.keys()
+    assert {"status", "title", "details", "micro_stops"} <= day["frejus"].keys()
+    assert day["frejus"]["status"] == "BLOCCO_TOTALE"
+
+
+# --- tempo e formattazione --------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("minutes", "text"),
+    [
+        (45, "(durata: 45 min)"),
+        (60, "(durata: 1 ora)"),
+        (420, "(durata: 7 ore)"),
+        (90, "(durata: 1 ora e 30 min)"),
+        (1440, "(durata: 1 giorno)"),
+        (3 * 1440 + 120, "(durata: 3 giorni e 2 ore)"),
+    ],
+)
+def test_format_duration(minutes, text):
+    assert format_duration(timedelta(minutes=minutes)) == text
+
+
+def test_format_range_for_short_and_long_events(make_event):
+    assert format_range(make_event()) == "23:00-06:00"
+    long = make_event(end=datetime(2026, 12, 3, 6, 0))
+    assert format_range(long) == "dal 30/11 23:00 al 03/12 06:00"
+
+
+@pytest.mark.parametrize(
+    ("day", "start", "end", "expected"),
+    [
+        # 28/03/2027: ora legale, alle 02:00 si passa alle 03:00
+        (date(2027, 3, 28), datetime(2027, 3, 28, 1, 0), datetime(2027, 3, 28, 4, 0), (60, 240)),
+        # 31/10/2027: ritorno all'ora solare
+        (date(2027, 10, 31), datetime(2027, 10, 30, 23, 0), datetime(2027, 10, 31, 6, 0), (0, 360)),
+    ],
+)
+def test_clip_uses_wall_clock_on_dst_days(make_event, day, start, end, expected):
+    assert clip_to_day(make_event(start=start, end=end), day) == expected

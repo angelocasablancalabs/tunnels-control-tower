@@ -138,6 +138,45 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 
 ## 5. Last Session Notes
 
+### 2026-11-29 — Backend v2, fase 1: modello a eventi e calcolo deterministico (branch `backend-v2`)
+
+- **Decisioni dell'owner (2026-11-29):** riscrittura del backend nello stesso repo su branch
+  `backend-v2`; fonti **solo whitelist ufficiale** (niente Google Search); storico come **file JSON
+  nel repo**; frontend **solo adattato** al contratto v2; dipendenze **Pydantic + pytest approvate**.
+- **Changed:**
+  - `pipeline/models.py` — modello `Event` (corridoio, tratta, direzione, tipo, `start`/`end` in ora
+    di Roma, stato deviazione PL, strada, ritardo, descrizione, fonte con URL + citazione). Il modello
+    linguistico riporterà solo fatti; l'impatto è calcolato da `classify_impact` (blocco solo per
+    CHIUSURA con deviazione VIETATA/ASSENTE). Validazioni: `end > start`, CHIUSURA con stato
+    deviazione obbligatorio, deviazione APERTA con strada obbligatoria, ritardi coerenti, campi
+    sconosciuti rifiutati, fonte fuori whitelist rifiutata. Id stabile (hash di 12 caratteri) per
+    lo storico. Contratto di output `Snapshot` schema v2.
+  - `pipeline/derive.py` — eventi → 10 giorni. Regole: un evento conta per lo stato del giorno in
+    cui inizia, e di ogni giorno che tocca se dura più di 24 ore; la coda mattutina di una chiusura
+    notturna colora la timeline ma non cambia lo stato (parità con la UI v1). Fasce orarie in minuti
+    dalla mezzanotte (orologio locale, corrette nei giorni del cambio d'ora). Titoli, durate
+    "(durata: X ore)" e dettagli formattati in codice: le regole di formato escono dal prompt.
+    Produce anche i campi v1 `status`/`title`/`details`/`micro_stops`, così la UI attuale funziona
+    senza modifiche durante la transizione.
+  - `pipeline/sources.py` — whitelist dei 5 gestori (SFTRF, SITAF, TMB-GEIE, ATMB, SAV A5).
+  - `tests/` (42 test pytest), `pyproject.toml` (solo configurazione pytest),
+    `requirements.txt` (+ `pydantic==2.14.4`), nuovo `requirements-dev.txt` (`pytest==9.2.0`),
+    `.gitignore` (+ cache di pytest). Versioni verificate su PyPI il 2026-11-29.
+  - Nessun file esistente della pipeline v1 o del frontend è stato toccato.
+- **Verified:**
+  - `python -m pytest` (Python 3.14.7, `.venv` ricreato su macOS) → ✅ **42 passed**.
+  - `npm run lint` → ✅ **exit 0**, nessun output.
+  - `npm run build` → ✅ **exit 0**, `index-yPGJ-QiY.css` 24,20 kB e `index-DcSRazXG.js` 243,76 kB:
+    **identici** al baseline, quindi nessun token di classe è trapelato dai nuovi file (`AGENTS.md` §4.7).
+  - Runtime locale ora **Node v26.8.1** (dentro il range `>=24`); la CI resta su Node 24.
+- **Debt touched:** TD-02 (primi test automatici, sul backend), TD-03 (validazione di schema
+  pronta, da collegare nella fase 2), TD-11 (le soglie 19:00/08:00/21:00 non servono più nel
+  modello v2: verranno rimosse dalla UI nella fase 5).
+- **Blocked / needs decision:**
+  - Da confermare la regola "una chiusura notturna conta solo per il giorno in cui inizia".
+  - Prossimo passo: fase 2 (raccolta dalle fonti ufficiali + estrazione Gemini con output
+    strutturato). Fuori da questo branch resta il ritardo di 8-10 ore del cron GitHub.
+
 ### 2026-10-27 — Runner periodico del shadow test A/B (`auto_runner.py`)
 
 - **Changed:**
