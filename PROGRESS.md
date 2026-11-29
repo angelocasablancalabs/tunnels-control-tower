@@ -138,6 +138,23 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 
 ## 5. Last Session Notes
 
+### 2026-11-29 — Merge di `backend-v2` su `main` e prima run dello shadow in CI
+
+- **Changed:** PR #1 unita su `main` con merge commit `5068aeb` (su richiesta esplicita
+  dell'owner; nessuna riscrittura della cronologia). Branch `backend-v2` lasciato sul remote.
+- **Verified (GitHub Actions):**
+  - Deploy innescato dal push del merge (`46311317709`) → ✅ success in 33 s (solo build del
+    frontend, nessuna chiamata Gemini).
+  - Shadow avviato a mano (`46311336278`) → ✅ **tutti gli step verdi** in 2 min 57 s: 82 test
+    passati, 8/8 fonti, 18 eventi validi, 0 scartati, **0 citazioni HTML non ritrovate**,
+    confronto **13/20**, commit `17175ed` "Shadow v2 data [skip ci]" con
+    `public/traffic_data_v2.json`, `data/history/…/2218.json` e `data/compare/…/2218.json`.
+  - Il `workflow_run` innescato dal deploy da push (`46311372671`) risulta **skipped**, come
+    previsto dal filtro; il commit `[skip ci]` non ha avviato nessun deploy.
+- **Debt touched:** none.
+- **Blocked / needs decision:** pianificatore esterno (vedi la voce precedente); decidere dopo
+  qualche giorno di confronti se passare la produzione alla v2 (fase 4).
+
 ### 2026-11-29 — Backend v2, fase 3: shadow in CI e confronto automatico con la v1 (branch `backend-v2`)
 
 - **Diagnosi del ritardo degli aggiornamenti** (dati `gh run list`, ottobre-novembre): dal
