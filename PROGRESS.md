@@ -138,6 +138,53 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 
 ## 5. Last Session Notes
 
+### 2026-11-29 — Backend v2, fase 2: raccolta fonti, estrazione Gemini strutturata, pubblicazione (branch `backend-v2`)
+
+- **Decisione dell'owner:** confermata la regola "una chiusura notturna conta per lo stato del
+  giorno in cui inizia; la coda del mattino dopo colora solo la timeline".
+- **Changed:**
+  - `pipeline/ingest.py` — raccolta deterministica derivata da `fetch_traffic_whitelist.py`. Ogni
+    PDF conserva il proprio URL e quindi è citabile; i PDF su host fuori whitelist (es. CDN) citano
+    la pagina hub del gestore. L'anno corrente è un parametro, quindi la selezione è testabile. Una
+    fonte che fallisce non blocca le altre e ogni fonte ha il proprio report.
+  - `pipeline/sources.py` — whitelist delle 7 pagine (spostata qui), ognuna legata al suo corridoio.
+  - `pipeline/extract.py` — unico punto che chiama Gemini: Interactions API con `response_format`
+    (tipo text, `mime_type` JSON, schema generato da `Event`, senza `$ref`). Gli URL citabili sono
+    un `enum` limitato ai documenti scaricati. Orari in ora locale senza fuso: un "Z" o un offset
+    vengono rifiutati perché sposterebbero l'evento. Ogni evento è validato da solo: quelli non
+    validi vengono scartati con il motivo, i duplicati rimossi. Il prompt chiede solo fatti (niente
+    tassonomia, niente formati di durata). Per le pagine HTML la citazione viene cercata nel testo
+    scaricato; quelle non ritrovate sono segnalate, non scartate (decisione rimandata alla fase 3,
+    sui dati reali). Tre tentativi con attese di 10 e 20 s.
+  - `pipeline/publish.py` — scrittura atomica (file temporaneo + rinomina) e record di storico in
+    `data/history/AAAA-MM-GG/HHMM.json`: fonti, eventi, scarti, citazioni non ritrovate, risposta
+    grezza del modello.
+  - `pipeline/__main__.py` — `python -m pipeline` con `--dry-run`, `--from-raw FILE` (ricalcolo da
+    una risposta salvata, senza API), `--out` (default `public/traffic_data_v2.json`, **non**
+    il file di produzione), `--history-dir`. Lo snapshot **non** viene scritto se un corridoio non ha
+    nessuna fonte raggiunta (altrimenti risulterebbe falsamente "regolare") o se gli eventi scartati
+    sono più di quelli validi.
+  - `tests/` — +21 test: raccolta con rete simulata, schema, parsing, retry con client finto,
+    verifica delle citazioni, CLI `--from-raw` end-to-end.
+  - Pipeline v1, workflow e frontend **non toccati**.
+- **Verified:**
+  - `python -m pytest` → ✅ **63 passed** (1 DeprecationWarning interno a `google-genai` su Python 3.14).
+  - `python -m pipeline --dry-run` (rete reale) → ✅ **exit 0**: 7/7 fonti, 6 PDF (3.854 kB),
+    16.095 caratteri; scartato il PDF TMB del 2025.
+  - Run completa con Gemini **non eseguita**: su questo Mac non esiste `.env` con `GEMINI_API_KEY`.
+  - `npm run lint` → ✅ **exit 0**; `npm run build` → ✅ **exit 0**, `index-yPGJ-QiY.css` 24,20 kB e
+    `index-DcSRazXG.js` 243,76 kB, **identici** al baseline.
+  - Firma di `response_format` verificata sul sorgente dell'SDK installato (`google-genai` 2.31.0) e
+    sulla documentazione Google dell'output strutturato con la Interactions API.
+- **Debt touched:** TD-03 (validazione di schema e scrittura atomica ora nel percorso v2), TD-19 /
+  R-9 (Interactions API adottata nel backend v2).
+- **Blocked / needs decision:**
+  - Serve la chiave: l'owner crea `.env` con `GEMINI_API_KEY` e lancia `python -m pipeline`.
+  - `google-genai` 3.6.1 è su PyPI (salto di versione major rispetto alla 2.31.0 fissata):
+    aggiornarla è una decisione ASK FIRST, da valutare prima di mettere v2 in produzione.
+  - La pagina SFTRF A43 dà solo 608 caratteri: forse il contenuto è caricato via JavaScript. Da
+    controllare sulla prima risposta reale.
+
 ### 2026-11-29 — Backend v2, fase 1: modello a eventi e calcolo deterministico (branch `backend-v2`)
 
 - **Decisioni dell'owner (2026-11-29):** riscrittura del backend nello stesso repo su branch

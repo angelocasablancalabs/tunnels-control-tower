@@ -1,0 +1,144 @@
+"""Comando della pipeline v2.
+
+    python -m pipeline                      # run completa: raccolta + Gemini + pubblicazione
+    python -m pipeline --dry-run            # solo raccolta fonti, nessuna chiamata API
+    python -m pipeline --from-raw FILE      # ricalcola da una risposta salvata, senza API
+
+Exit code: 0 pubblicato; 1 non pubblicato (fonti mancanti, estrazione fallita o
+troppi eventi scartati: lo snapshot precedente resta intatto).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from pipeline.derive import WINDOW_DAYS, build_snapshot
+from pipeline.extract import Extraction, extract, parse_events
+from pipeline.ingest import ingest_all
+from pipeline.models import ROME
+from pipeline.publish import history_path, history_record, write_json_atomic, write_snapshot
+from pipeline.sources import SOURCES
+
+DEFAULT_OUT = Path("public") / "traffic_data_v2.json"
+DEFAULT_HISTORY = Path("data") / "history"
+
+
+def _utf8_console():
+    # Windows: la console usa cp1252 e gli emoji sollevano UnicodeEncodeError.
+    for stream in (sys.stdout, sys.stderr):
+        if stream is not None and getattr(stream, "encoding", "").lower() != "utf-8":
+            try:
+                stream.reconfigure(encoding="utf-8")
+            except Exception:
+                pass
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(prog="python -m pipeline", description="Pipeline dati v2")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="solo raccolta fonti")
+    mode.add_argument("--from-raw", type=Path, metavar="FILE", help="risposta del modello salvata (JSON o storico)")
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help=f"snapshot (default {DEFAULT_OUT})")
+    parser.add_argument("--history-dir", type=Path, default=DEFAULT_HISTORY, help=f"storico (default {DEFAULT_HISTORY})")
+    return parser.parse_args(argv)
+
+
+def missing_corridors(reports) -> list[str]:
+    """Corridoi senza nemmeno una fonte raccolta: pubblicarli come 'regolari' sarebbe falso."""
+    ok_keys = {r.key for r in reports if r.ok}
+    corridors = {s["corridor"] for s in SOURCES}
+    return sorted(c for c in corridors if not any(s["key"] in ok_keys for s in SOURCES if s["corridor"] == c))
+
+
+def too_many_rejected(extraction: Extraction) -> bool:
+    return len(extraction.rejected) > len(extraction.events)
+
+
+def _summary(snapshot, extraction):
+    print(f"\n📊 Eventi validi: {len(extraction.events)} · scartati: {len(extraction.rejected)}"
+          f" · citazioni HTML non ritrovate: {len(extraction.unverified_quotes)}")
+    for item in extraction.rejected[:5]:
+        print(f"   ✗ {item['reason'][:200]}")
+    print(f"   Fréjus: {snapshot.quick_status.frejus_next_block}")
+    print(f"   Monte Bianco: {snapshot.quick_status.monte_bianco_next_block}")
+
+
+def run_from_raw(args, now) -> int:
+    content = args.from_raw.read_text(encoding="utf-8")
+    try:
+        content = json.loads(content).get("raw_response", content)  # accetta anche un file di storico
+    except (json.JSONDecodeError, AttributeError):
+        pass
+    events, rejected = parse_events(content)
+    extraction = Extraction(events=events, rejected=rejected, raw_text=content)
+    snapshot = build_snapshot(events, now, WINDOW_DAYS)
+    _summary(snapshot, extraction)
+    if too_many_rejected(extraction):
+        print("\n❌ Più eventi scartati che validi: snapshot non scritto.")
+        return 1
+    size = write_snapshot(args.out, snapshot)
+    print(f"\n✅ Scritto {args.out} ({size // 1024} kB) da risposta salvata, nessuna chiamata API.")
+    return 0
+
+
+def run(argv=None) -> int:
+    _utf8_console()
+    args = parse_args(argv)
+    now = datetime.now(ROME)
+
+    if args.from_raw:
+        return run_from_raw(args, now)
+
+    print(f"🚦 Pipeline v2 — {'DRY-RUN' if args.dry_run else 'run completa'} ({now:%Y-%m-%d %H:%M})")
+    corpus = ingest_all(today=now.date())
+    ok = sum(1 for r in corpus.reports if r.ok)
+    pdfs = [d for d in corpus.documents if d.kind == "pdf"]
+    print(f"\n📚 Fonti raggiunte {ok}/{len(corpus.reports)} · {len(pdfs)} PDF "
+          f"({sum(len(d.data) for d in pdfs) // 1024} kB) · "
+          f"{sum(len(d.text) for d in corpus.documents)} caratteri di testo")
+
+    missing = missing_corridors(corpus.reports)
+    if missing:
+        print(f"\n❌ Nessuna fonte raggiunta per: {', '.join(missing)}. Snapshot non scritto.")
+        return 1
+    if args.dry_run:
+        print("\n✅ Dry-run completato: nessuna chiamata API, nessun file scritto.")
+        return 0
+
+    from dotenv import load_dotenv
+    from google import genai
+
+    load_dotenv()
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        print("\n❌ GEMINI_API_KEY non impostata (file .env o secret della CI).")
+        return 1
+
+    try:
+        extraction = extract(corpus, today=now.date(), window_days=WINDOW_DAYS, client=genai.Client(api_key=api_key))
+    except Exception as err:
+        print(f"\n❌ Estrazione fallita: {type(err).__name__}: {str(err)[:300]}. Snapshot non scritto.")
+        return 1
+
+    snapshot = build_snapshot(extraction.events, now, WINDOW_DAYS)
+    publish = not too_many_rejected(extraction)
+    record_path = history_path(args.history_dir, snapshot)
+    write_json_atomic(record_path, history_record(snapshot, extraction, corpus.reports, publish))
+    _summary(snapshot, extraction)
+    print(f"   🗂️ storico: {record_path}")
+
+    if not publish:
+        print("\n❌ Più eventi scartati che validi: snapshot non scritto (vedi storico).")
+        return 1
+    size = write_snapshot(args.out, snapshot)
+    print(f"\n✅ Scritto {args.out} ({size // 1024} kB).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(run())
