@@ -78,3 +78,33 @@ def test_empty_placeholder_does_not_hide_local_env(tmp_path, monkeypatch):
     import os
     assert os.environ["TCT_TEST_KEY"] == "dal-env-locale"
     monkeypatch.delenv("TCT_TEST_KEY")
+
+
+def test_min_interval_skips_recent_snapshot_without_network(tmp_path, monkeypatch, capsys):
+    from datetime import datetime, timedelta
+
+    from pipeline.models import ROME
+
+    out = tmp_path / "v2.json"
+    recent = datetime.now(ROME) - timedelta(minutes=30)
+    out.write_text(json.dumps({"generated_at": recent.isoformat()}), encoding="utf-8")
+
+    def no_network(**_):
+        raise AssertionError("la raccolta non doveva partire")
+
+    monkeypatch.setattr("pipeline.__main__.ingest_all", no_network)
+    assert run(["--out", str(out), "--min-interval", "100"]) == 0
+    assert "run saltata" in capsys.readouterr().out
+
+
+def test_fresh_minutes_handles_missing_or_bad_files(tmp_path):
+    from datetime import datetime
+
+    from pipeline.__main__ import fresh_minutes
+    from pipeline.models import ROME
+
+    now = datetime.now(ROME)
+    assert fresh_minutes(tmp_path / "assente.json", now) is None
+    bad = tmp_path / "bad.json"
+    bad.write_text("{}", encoding="utf-8")
+    assert fresh_minutes(bad, now) is None

@@ -138,6 +138,49 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 
 ## 5. Last Session Notes
 
+### 2026-11-29 — Backend v2, fase 3: shadow in CI e confronto automatico con la v1 (branch `backend-v2`)
+
+- **Diagnosi del ritardo degli aggiornamenti** (dati `gh run list`, ottobre-novembre): dal
+  2026-10-21 i cron GitHub partono con un ritardo sistematico. Il cron delle 08:15 UTC parte tra le
+  13:00 e le 18:00 UTC, quello delle 15:15 UTC tra le 16:00 e le 24:00 UTC. Non dipende dal
+  codice: il cron di GitHub non garantisce l'orario. Rimedio: un pianificatore esterno che chiama
+  il `workflow_dispatch` già presente in `deploy.yml` (nessuna modifica al file serve).
+- **Changed:**
+  - `.github/workflows/shadow-v2.yml` (nuovo) — parte con `workflow_run` al termine di ogni run
+    della v1 nata da cron o da avvio manuale/esterno (non dopo i deploy da push), più avvio
+    manuale. Passi: test pytest → `python -m pipeline --min-interval 100` → confronto → commit di
+    `public/traffic_data_v2.json` e `data/` con `[skip ci]` (nessun deploy innescato) e push con
+    riallineamento a `main` fino a 3 tentativi. Lo storico viene committato anche se la pipeline
+    fallisce, per poterlo analizzare. Stesse action major della produzione, Python 3.14.
+    `deploy.yml` **non toccato**.
+  - `pipeline/compare.py` (nuovo) — `python -m pipeline.compare`: confronta lo stato v1/v2 per
+    giorno e corridoio, salva `data/compare/AAAA-MM-GG/HHMM.json` e scrive una tabella Markdown
+    delle differenze nel riepilogo del job su GitHub.
+  - `pipeline/__main__.py` — `--min-interval MIN`: salta la run, senza rete né API, se lo
+    snapshot è più recente di MIN minuti.
+  - `tests/` — +6 test (82 in totale).
+- **Verified:**
+  - `python -m pytest` → ✅ **82 passed**.
+  - `python -m pipeline.compare` sui dati reali locali → **13/20** celle identiche, tabella delle 7
+    differenze corretta.
+  - `python -m pipeline --min-interval 600` → run saltata, nessuna chiamata API.
+  - YAML del workflow: `ruby -ryaml` → **PARSE OK**, trigger e 7 step riletti. `actionlint` non è
+    installato; il workflow **non è ancora stato eseguito su GitHub** (serve il merge su `main`).
+  - Sintassi di `gcloud scheduler jobs create http` (`--headers`, `--time-zone`,
+    `--message-body`) verificata con l'help del gcloud installato.
+  - `npm run lint` → ✅ **exit 0**; `npm run build` → ✅ **exit 0**, `index-yPGJ-QiY.css` 24,20 kB e
+    `index-DcSRazXG.js` 243,76 kB identici.
+- **Debt touched:** TD-13 (CI ora con test automatici sul backend).
+- **Blocked / needs decision (owner):**
+  1. Revisione e merge di `backend-v2` su `main`: i cron e i `workflow_run` partono solo dal branch
+     di default. Il merge non cambia la produzione: la UI e `traffic_data.json` restano alla v1.
+  2. Pianificatore esterno: token GitHub fine-grained (solo questo repo, permesso Actions in
+     scrittura) + un job che chiama
+     `POST /repos/angelocasablancalabs/tunnels-control-tower/actions/workflows/deploy.yml/dispatches`
+     con `{"ref":"main"}` alle 10:15 e alle 17:15 ora di Roma. I cron GitHub della v1 restano come
+     riserva fino al passaggio in produzione.
+  3. Costo API: con lo shadow attivo le chiamate Gemini per slot raddoppiano (v1 + v2).
+
 ### 2026-11-29 — Backend v2: prime run reali, correzioni di dispatch e fonte RAV (branch `backend-v2`)
 
 - **Prima run reale** (22:01, prima delle correzioni): 7/7 fonti, 16 eventi validi, 0 scartati,
@@ -168,9 +211,11 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
   - Seconda run reale (22:09): 8/8 fonti (6 PDF, 1 immagine RAV da 57 kB), **18 eventi validi,
     0 scartati**; 0 blocchi totali sul Monte Bianco (A40 ora "da verificare"); cantieri RAV
     21-22/11 → 04/12 12:00 letti correttamente dalla tabella.
-  - Confronto per giorno con la v1 (`public/traffic_data.json` delle 17:55): **14/20 celle
-    identiche**; le 6 diverse danno ragione alla v2 (micro-fermate SFTRF del 5, 7 e 8/12 che la v1
-    ignorava; cantiere RAV che la v1 prolungava oltre il 04/12).
+  - Confronto per giorno con la v1 (`public/traffic_data.json` delle 17:55): **13/20 celle
+    identiche**; le 7 diverse danno ragione alla v2 (micro-fermate SFTRF del 5, 7 e 8/12 che la v1
+    ignorava; cantiere RAV che la v1 prolungava dal 5 all'8/12, oltre il 04/12). *Corretto
+    con `pipeline.compare`: il primo conteggio a mano, "14/20", riportato anche nel messaggio
+    del commit `457be13`, era sbagliato.*
   - Citazioni HTML della run reale ricontrollate con il nuovo confronto: **10/10 ritrovate**.
   - `python -m pytest` → ✅ **77 passed**; `npm run lint` → ✅ **exit 0**; `npm run build` →
     ✅ **exit 0**, `index-yPGJ-QiY.css` 24,20 kB e `index-DcSRazXG.js` 243,76 kB identici.

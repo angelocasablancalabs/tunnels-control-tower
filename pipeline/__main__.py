@@ -64,7 +64,22 @@ def parse_args(argv=None):
     mode.add_argument("--from-raw", type=Path, metavar="FILE", help="risposta del modello salvata (JSON o storico)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help=f"snapshot (default {DEFAULT_OUT})")
     parser.add_argument("--history-dir", type=Path, default=DEFAULT_HISTORY, help=f"storico (default {DEFAULT_HISTORY})")
+    parser.add_argument(
+        "--min-interval",
+        type=int,
+        metavar="MIN",
+        help="salta la run se lo snapshot --out è stato generato meno di MIN minuti fa",
+    )
     return parser.parse_args(argv)
+
+
+def fresh_minutes(out: Path, now: datetime) -> float | None:
+    """Minuti trascorsi dalla generazione dello snapshot, None se assente o illeggibile."""
+    try:
+        generated = datetime.fromisoformat(json.loads(out.read_text(encoding="utf-8"))["generated_at"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return (now - generated).total_seconds() / 60
 
 
 def missing_corridors(reports) -> list[str]:
@@ -116,6 +131,12 @@ def run(argv=None) -> int:
 
     if args.from_raw:
         return run_from_raw(args, now)
+
+    if args.min_interval and not args.dry_run:
+        age = fresh_minutes(args.out, now)
+        if age is not None and age < args.min_interval:
+            print(f"⏭️ {args.out} generato {age:.0f} min fa (< {args.min_interval}): run saltata, nessuna chiamata API.")
+            return 0
 
     print(f"🚦 Pipeline v2 — {'DRY-RUN' if args.dry_run else 'run completa'} ({now:%Y-%m-%d %H:%M})")
     corpus = ingest_all(today=now.date())

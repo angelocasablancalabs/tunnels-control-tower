@@ -1,0 +1,87 @@
+name: Shadow v2 — Pipeline & confronto con v1
+
+# Fase 3 del backend v2: la pipeline v2 gira subito dopo ogni aggiornamento dati della
+# v1, così le due versioni fotografano lo stesso momento. Pubblica solo
+# public/traffic_data_v2.json + storico e confronto in data/: la produzione (UI e
+# public/traffic_data.json) resta alla v1 finché il passaggio non viene approvato.
+#
+# I workflow_run e i cron partono solo dal branch di default (main).
+# Action pinnate sulle stesse major node24 del workflow di produzione.
+
+on:
+  workflow_run:
+    workflows: ["Scheduled Traffic Update & Pages Deploy"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shadow-v2
+  cancel-in-progress: false
+
+jobs:
+  shadow:
+    # Solo dopo le run della v1 che aggiornano i dati (cron o avvio manuale/esterno),
+    # non dopo i deploy innescati da un push del frontend.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.event == 'schedule' ||
+      github.event.workflow_run.event == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (ultimo main, con i dati v1 appena scritti)
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Tests
+        run: python -m pytest
+
+      - name: Pipeline v2
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TZ: Europe/Rome
+        # 100 minuti: come il gate della v1, evita doppie chiamate a Gemini quando
+        # la v1 salta un recovery tick o due trigger arrivano ravvicinati.
+        run: python -m pipeline --min-interval 100
+
+      - name: Confronto v1 / v2
+        id: compare
+        run: |
+          if [ -n "$(git status --porcelain -- public/traffic_data_v2.json)" ]; then
+            python -m pipeline.compare --summary "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Snapshot v2 invariato: nessun confronto." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Commit dati shadow
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/traffic_data_v2.json data/ 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "Nessun file da committare."
+            exit 0
+          fi
+          git commit -m "Shadow v2 data [skip ci]"
+          # La v1 può aver spinto nel frattempo: si riallinea e si riprova.
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            echo "Push non riuscito (tentativo $attempt), nuovo tentativo tra 10 s..."
+            sleep 10
+          done
+          exit 1
