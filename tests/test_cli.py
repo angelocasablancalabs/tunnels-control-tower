@@ -1,6 +1,6 @@
 import json
 
-from pipeline.__main__ import missing_corridors, run, too_many_rejected
+from pipeline.__main__ import load_secrets, missing_corridors, run, too_many_rejected
 from pipeline.extract import Extraction
 from pipeline.ingest import SourceReport
 from pipeline.publish import write_json_atomic
@@ -44,3 +44,37 @@ def test_from_raw_refuses_mostly_invalid_response(tmp_path):
     out = tmp_path / "out.json"
     assert run(["--from-raw", str(raw), "--out", str(out)]) == 1
     assert not out.exists()
+
+
+def test_secrets_file_is_read_but_native_env_wins(tmp_path, monkeypatch):
+    secrets = tmp_path / "secrets.env"
+    secrets.write_text("TCT_TEST_KEY=dal-file\nTCT_TEST_OTHER=dal-file\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)  # nessun .env locale
+    monkeypatch.delenv("TCT_TEST_KEY", raising=False)
+    monkeypatch.setenv("TCT_TEST_OTHER", "nativa")
+
+    load_secrets(secrets)
+
+    import os
+    assert os.environ["TCT_TEST_KEY"] == "dal-file"
+    assert os.environ["TCT_TEST_OTHER"] == "nativa"
+    monkeypatch.delenv("TCT_TEST_KEY")
+
+
+def test_missing_secrets_file_is_not_an_error(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    load_secrets(tmp_path / "assente.env")
+
+
+def test_empty_placeholder_does_not_hide_local_env(tmp_path, monkeypatch):
+    secrets = tmp_path / "secrets.env"
+    secrets.write_text("TCT_TEST_KEY=\n", encoding="utf-8")
+    (tmp_path / ".env").write_text("TCT_TEST_KEY=dal-env-locale\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("TCT_TEST_KEY", raising=False)
+
+    load_secrets(secrets)
+
+    import os
+    assert os.environ["TCT_TEST_KEY"] == "dal-env-locale"
+    monkeypatch.delenv("TCT_TEST_KEY")

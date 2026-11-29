@@ -26,6 +26,25 @@ from pipeline.sources import SOURCES
 
 DEFAULT_OUT = Path("public") / "traffic_data_v2.json"
 DEFAULT_HISTORY = Path("data") / "history"
+SECRETS_FILE = Path.home() / ".config" / "tunnels-control-tower" / "secrets.env"
+
+
+def load_secrets(secrets_file: Path = SECRETS_FILE) -> None:
+    """Ordine: variabili d'ambiente native (CI), poi secrets.env esterno, poi .env locale.
+
+    Vince il primo che definisce la variabile; i valori vuoti (il modello "CHIAVE=")
+    non contano, così un segnaposto vuoto non nasconde una chiave scritta altrove.
+    """
+    from dotenv import dotenv_values, find_dotenv
+
+    candidates = [secrets_file] if secrets_file.is_file() else []
+    local = find_dotenv(usecwd=True)
+    if local:
+        candidates.append(Path(local))
+    for path in candidates:
+        for key, value in dotenv_values(path).items():
+            if value and not os.environ.get(key):
+                os.environ[key] = value
 
 
 def _utf8_console():
@@ -74,7 +93,11 @@ def run_from_raw(args, now) -> int:
         content = json.loads(content).get("raw_response", content)  # accetta anche un file di storico
     except (json.JSONDecodeError, AttributeError):
         pass
-    events, rejected = parse_events(content)
+    try:
+        events, rejected = parse_events(content)
+    except ValueError as err:
+        print(f"❌ Risposta salvata non utilizzabile: {err}")
+        return 1
     extraction = Extraction(events=events, rejected=rejected, raw_text=content)
     snapshot = build_snapshot(events, now, WINDOW_DAYS)
     _summary(snapshot, extraction)
@@ -110,13 +133,12 @@ def run(argv=None) -> int:
         print("\n✅ Dry-run completato: nessuna chiamata API, nessun file scritto.")
         return 0
 
-    from dotenv import load_dotenv
     from google import genai
 
-    load_dotenv()
+    load_secrets()
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        print("\n❌ GEMINI_API_KEY non impostata (file .env o secret della CI).")
+        print(f"\n❌ GEMINI_API_KEY non impostata: inseriscila in {SECRETS_FILE} (o nel secret della CI).")
         return 1
 
     try:

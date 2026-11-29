@@ -138,6 +138,27 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 
 ## 5. Last Session Notes
 
+### 2026-11-29 — Segreti fuori dal repository: `~/.config/tunnels-control-tower/secrets.env`
+
+- **Changed:**
+  - Stessa convenzione del progetto fleet-bridge: file locale
+    `~/.config/tunnels-control-tower/secrets.env` (permessi 600, **fuori dal repo**) creato con la
+    sola riga vuota `GEMINI_API_KEY=`, da completare dall'owner.
+  - `pipeline/__main__.py` — `load_secrets()`: ordine variabili native (secret della CI) >
+    `secrets.env` esterno > `.env` locale. I valori vuoti non contano, quindi il segnaposto non
+    nasconde una chiave scritta altrove. Su Windows il percorso è
+    `%USERPROFILE%\.config\tunnels-control-tower\secrets.env`. In più `--from-raw` su un file non
+    valido ora esce con un messaggio e exit 1, non con un traceback.
+  - `.env.example` (nuovo, tracciato) — modello con chiavi vuote e istruzioni.
+  - `tests/test_cli.py` — +3 test (precedenza, file assente, segnaposto vuoto).
+  - La pipeline v1 (`fetch_traffic.py`, `fetch_traffic_whitelist.py`) legge ancora solo `.env`:
+    non toccata, verrà rimossa nella fase 4.
+- **Verified:** `python -m pytest` → ✅ **66 passed**; `SECRETS_FILE` trovato (`is_file() == True`),
+  chiave ancora vuota; `npm run lint` → ✅ **exit 0**; `npm run build` → ✅ **exit 0**,
+  `index-yPGJ-QiY.css` 24,20 kB e `index-DcSRazXG.js` 243,76 kB identici.
+- **Debt touched:** TD-01 / R-1 (template `.env.example` committato, segreti fuori dal repo).
+- **Blocked / needs decision:** l'owner incolla la chiave e lancia `python -m pipeline`.
+
 ### 2026-11-29 — Backend v2, fase 2: raccolta fonti, estrazione Gemini strutturata, pubblicazione (branch `backend-v2`)
 
 - **Decisione dell'owner:** confermata la regola "una chiusura notturna conta per lo stato del
