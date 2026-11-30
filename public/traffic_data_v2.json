@@ -1,18 +1,18 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-11-30 10:18",
-  "generated_at": "2026-11-30T10:18:19.543088+01:00",
+  "last_updated": "2026-11-30 17:18",
+  "generated_at": "2026-11-30T17:18:21.480333+01:00",
   "window_start": "2026-11-30",
   "window_days": 10,
   "quick_status": {
-    "frejus_next_block": "30/11: Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)",
+    "frejus_next_block": "30/11: Chiusura notturna totale del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)",
     "monte_bianco_next_block": "Nessun blocco totale nei prossimi 10 giorni"
   },
   "events": [
     {
       "corridor": "monte_bianco",
-      "location": "A5 Aosta - Monte Bianco km 116+900 - 130+950",
-      "direction": "ENTRAMBE",
+      "location": "A5 Aosta - Monte Bianco tra km 116+900 e km 130+950",
+      "direction": "FR_IT",
       "kind": "CANTIERE",
       "start": "2026-11-21T15:00:00+01:00",
       "end": "2026-12-04T12:00:00+01:00",
@@ -20,19 +20,19 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Cantiere con scambio di carreggiata su A5 per distacco di materiale roccioso",
+      "description": "Cantiere con scambio di carreggiata su A5 per distacco materiale roccioso al km 125+740",
       "source": {
         "url": "https://www.ravspa.it/news/pianificazione-dei-cantieri-di-durata-superiore-ai-5-giorni-planning-of-worksites-lasting-more-than-5-days-aggiornamento-del-26-11-2026",
         "quote": "A5 Aosta - Monte Bianco | D | su tratto | su tratto | 116+900 | 130+950 | 1D | D | 21 | R1 | 21 | 2- | 21/11/2026 | 15:00 | 04/12/2026 | 12:00 | ALTRE CAUSE | distacco di materiale roccioso da un'area esterna alla sede autostradale al Km 125+740",
         "operator": "RAV"
       },
       "impact": "RESTRIZIONE",
-      "id": "7724aee57b4c"
+      "id": "6e43b1d556b5"
     },
     {
       "corridor": "monte_bianco",
-      "location": "A5 Aosta - Monte Bianco km 110+900 - 112+700",
-      "direction": "ENTRAMBE",
+      "location": "A5 Aosta - Monte Bianco tra km 110+900 e km 112+700",
+      "direction": "FR_IT",
       "kind": "CANTIERE",
       "start": "2026-11-22T20:00:00+01:00",
       "end": "2026-12-04T12:00:00+01:00",
@@ -40,18 +40,18 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Cantiere su A5 per gestione criticità legate a scambio di carreggiata",
+      "description": "Cantiere con riduzione di corsia su A5 per gestione criticità dello scambio di carreggiata",
       "source": {
         "url": "https://www.ravspa.it/news/pianificazione-dei-cantieri-di-durata-superiore-ai-5-giorni-planning-of-worksites-lasting-more-than-5-days-aggiornamento-del-26-11-2026",
-        "quote": "A5 Aosta - Monte Bianco | D | su tratto | su tratto | 110+900 | 112+700 | R1 | D | 2- | | | | 22/11/2026 | 20:00 | 04/12/2026 | 12:00 | ALTRE CAUSE | gestione di eventuali criticità legate allo scambio di carreggiata in atto che dovessero rendere necessaria l'istituzione dell'uscita obbligatoria ad Aosta Ovest",
+        "quote": "A5 Aosta - Monte Bianco | D | su tratto | su tratto | 110+900 | 112+700 | R1 | D | 2- | 22/11/2026 | 20:00 | 04/12/2026 | 12:00 | ALTRE CAUSE | gestione di eventuali criticità legate allo scambio di carreggiata in atto che dovessero rendere necessaria l'istituzione dell'uscita obbligatoria ad Aosta Ovest",
         "operator": "RAV"
       },
       "impact": "RESTRIZIONE",
-      "id": "b7bd7edb372a"
+      "id": "880d6cbd4d89"
     },
     {
       "corridor": "monte_bianco",
-      "location": "A40 tra svincolo 17 Bonneville Z.I. e svincolo 19 Cluses",
+      "location": "A40 tra Bonneville Zone Industrielle (n°17) e Cluses (n°19)",
       "direction": "FR_IT",
       "kind": "CHIUSURA",
       "start": "2026-11-30T21:00:00+01:00",
@@ -60,14 +60,14 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Chiusura notturna A40 tra Bonneville e Cluses in direzione Chamonix",
+      "description": "Chiusura notturna A40 tra Bonneville Zone Industrielle e Cluses in direzione Chamonix",
       "source": {
         "url": "https://www.atmb.com/info-trafic-a40-rn205/calendrier-des-nuits-de-fermeture-sur-la40-et-la-rn205/",
-        "quote": "A40 en direction de Chamonix | 🌙Fermeture entre les diffuseurs n°17 Bonneville Zone Industrielle et n°19 Cluses le lundi 30 novembre de 21h à 5h le lendemain | Pour renouvellement de chaussées",
+        "quote": "Fermeture entre les diffuseurs n°17 Bonneville Zone Industrielle et n°19 Cluses le lundi 30 novembre de 21h à 5h le lendemain",
         "operator": "ATMB"
       },
       "impact": "RESTRIZIONE",
-      "id": "1214b6746977"
+      "id": "3246b095d294"
     },
     {
       "corridor": "frejus",
@@ -80,7 +80,7 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Chiusura totale notturna del Traforo del Fréjus",
+      "description": "Chiusura notturna totale del Traforo del Fréjus",
       "source": {
         "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
         "quote": "Du lundi 30 novembre 23h00 au mardi 1er décembre 6h00",
@@ -100,7 +100,7 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Chiusura totale notturna del Traforo del Fréjus",
+      "description": "Chiusura notturna totale del Traforo del Fréjus",
       "source": {
         "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
         "quote": "Du mardi 1er décembre 23h00 au mercredi 2 décembre 6h00",
@@ -120,10 +120,10 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Chiusura notturna della tratta Oulx - Susa est in direzione Torino",
+      "description": "Chiusura notturna A32 tra Oulx e Susa est in direzione Torino",
       "source": {
         "url": "https://www.sitaf.it/wp-content/uploads/2026/11/Chiusure-dicembre.pdf",
-        "quote": "OULX - SUSA est TO 49 X 22:30 05:30",
+        "quote": "OULX - SUSA est | TO | 49 | X | 22:30 | 05:30",
         "operator": "SITAF"
       },
       "impact": "RESTRIZIONE",
@@ -143,7 +143,7 @@
       "description": "Chiusura notturna dello svincolo di Borgone",
       "source": {
         "url": "https://www.sitaf.it/wp-content/uploads/2026/11/Chiusure-dicembre.pdf",
-        "quote": "svincolo di BORGONE entrambe 49 X 22:30 06:00",
+        "quote": "svincolo di BORGONE | entrambe | 49 | X | 22:30 | 06:00",
         "operator": "SITAF"
       },
       "impact": "RESTRIZIONE",
@@ -160,7 +160,7 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Chiusura totale notturna del Traforo del Fréjus",
+      "description": "Chiusura notturna totale del Traforo del Fréjus",
       "source": {
         "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
         "quote": "Du mercredi 2 décembre 23h00 au jeudi 3 décembre 6h00",
@@ -180,10 +180,10 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Chiusura notturna della tratta Susa - Oulx ovest in direzione Bardonecchia",
+      "description": "Chiusura notturna A32 tra Susa e Oulx ovest in direzione Bardonecchia",
       "source": {
         "url": "https://www.sitaf.it/wp-content/uploads/2026/11/Chiusure-dicembre.pdf",
-        "quote": "SUSA - OULX ovest BA 49 X 22:30 05:30",
+        "quote": "SUSA - OULX ovest | BA | 49 | X | 22:30 | 05:30",
         "operator": "SITAF"
       },
       "impact": "RESTRIZIONE",
@@ -203,7 +203,7 @@
       "description": "Chiusura notturna dello svincolo di Avigliana ovest",
       "source": {
         "url": "https://www.sitaf.it/wp-content/uploads/2026/11/Chiusure-dicembre.pdf",
-        "quote": "svincolo di AVIGLIANA ovest entrambe 49 X X 22:30 06:00",
+        "quote": "svincolo di AVIGLIANA ovest | entrambe | 49 | X | X | 22:30 | 06:00",
         "operator": "SITAF"
       },
       "impact": "RESTRIZIONE",
@@ -220,7 +220,7 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Chiusura totale notturna del Traforo del Fréjus",
+      "description": "Chiusura notturna totale del Traforo del Fréjus",
       "source": {
         "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
         "quote": "Du jeudi 3 décembre 23h00 au vendredi 4 décembre 6h00",
@@ -240,10 +240,10 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Chiusura notturna della tratta Susa - Oulx ovest in direzione Bardonecchia",
+      "description": "Chiusura notturna A32 tra Susa e Oulx ovest in direzione Bardonecchia",
       "source": {
         "url": "https://www.sitaf.it/wp-content/uploads/2026/11/Chiusure-dicembre.pdf",
-        "quote": "SUSA - OULX ovest BA 49 X 22:00 06:00",
+        "quote": "SUSA - OULX ovest | BA | 49 | X | 22:00 | 06:00",
         "operator": "SITAF"
       },
       "impact": "RESTRIZIONE",
@@ -263,7 +263,7 @@
       "description": "Chiusura notturna dello svincolo di Avigliana ovest",
       "source": {
         "url": "https://www.sitaf.it/wp-content/uploads/2026/11/Chiusure-dicembre.pdf",
-        "quote": "svincolo di AVIGLIANA ovest entrambe 49 X X 22:30 06:00",
+        "quote": "svincolo di AVIGLIANA ovest | entrambe | 49 | X | X | 22:30 | 06:00",
         "operator": "SITAF"
       },
       "impact": "RESTRIZIONE",
@@ -280,10 +280,10 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage",
+      "description": "Fermo tecnico al Traforo del Fréjus per posa cantiere e balisage",
       "source": {
         "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
-        "quote": "Vendredi 4 décembre Le soir · France → Italie 22h30 – 23h15",
+        "quote": "Vendredi 4 décembre\nLe soir · France → Italie\n22h30 – 23h15",
         "operator": "SFTRF"
       },
       "impact": "RESTRIZIONE",
@@ -300,10 +300,10 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage",
+      "description": "Fermo tecnico al Traforo del Fréjus per rimozione cantiere e balisage",
       "source": {
         "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
-        "quote": "Samedi 5 décembre Le matin · France → Italie 04h30 – 05h15",
+        "quote": "Samedi 5 décembre\nLe matin · France → Italie\n04h30 – 05h15",
         "operator": "SFTRF"
       },
       "impact": "RESTRIZIONE",
@@ -320,10 +320,10 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage",
+      "description": "Fermo tecnico al Traforo del Fréjus per posa cantiere e balisage",
       "source": {
         "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
-        "quote": "Lundi 7 décembre Le soir France → Italie 22h30 – 23h15",
+        "quote": "Lundi 7 décembre\nLe soir France → Italie\n22h30 – 23h15",
         "operator": "SFTRF"
       },
       "impact": "RESTRIZIONE",
@@ -340,10 +340,10 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage",
+      "description": "Fermo tecnico al Traforo del Fréjus per rimozione cantiere e balisage",
       "source": {
         "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
-        "quote": "Mardi 8 décembre Le matin · France → Italie 04h30 – 05h15",
+        "quote": "Mardi 8 décembre\nLe matin · France → Italie\n04h30 – 05h15",
         "operator": "SFTRF"
       },
       "impact": "RESTRIZIONE",
@@ -360,10 +360,10 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage",
+      "description": "Fermo tecnico al Traforo del Fréjus per posa cantiere e balisage",
       "source": {
         "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
-        "quote": "Mardi 8 décembre Le soir · France → Italie 22h30 – 23h15",
+        "quote": "Mardi 8 décembre\nLe soir · France → Italie\n22h30 – 23h15",
         "operator": "SFTRF"
       },
       "impact": "RESTRIZIONE",
@@ -380,10 +380,10 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage",
+      "description": "Fermo tecnico al Traforo del Fréjus per rimozione cantiere e balisage",
       "source": {
         "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
-        "quote": "Mercredi 9 décembre Le matin · France → Italie 04h30 – 05h15",
+        "quote": "Mercredi 9 décembre\nLe matin · France → Italie\n04h30 – 05h15",
         "operator": "SFTRF"
       },
       "impact": "RESTRIZIONE",
@@ -400,10 +400,10 @@
       "detour_road": null,
       "delay_min": null,
       "delay_max": null,
-      "description": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage",
+      "description": "Fermo tecnico al Traforo del Fréjus per posa cantiere e balisage",
       "source": {
         "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
-        "quote": "Mercredi 9 décembre Le soir · France → Italie 22h30 – 23h15",
+        "quote": "Mercredi 9 décembre\nLe soir · France → Italie\n22h30 – 23h15",
         "operator": "SFTRF"
       },
       "impact": "RESTRIZIONE",
@@ -417,7 +417,7 @@
       "is_today": true,
       "frejus": {
         "status": "BLOCCO_TOTALE",
-        "title": "Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)",
+        "title": "Chiusura notturna totale del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)",
         "details": "Traforo del Fréjus T4, entrambe le direzioni; nessun itinerario alternativo per i mezzi pesanti 40-44t; fonte SFTRF.",
         "micro_stops": "",
         "event_ids": [
@@ -433,13 +433,13 @@
       },
       "monte_bianco": {
         "status": "RESTRIZIONE",
-        "title": "Cantiere con scambio di carreggiata su A5 per distacco di materiale roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)",
-        "details": "A5 Aosta - Monte Bianco km 116+900 - 130+950, entrambe le direzioni; fonte RAV. · A5 Aosta - Monte Bianco km 110+900 - 112+700, entrambe le direzioni; fonte RAV. · A40 tra svincolo 17 Bonneville Z.I. e svincolo 19 Cluses, direzione Francia → Italia; deviazione senza indicazioni per i mezzi pesanti: praticabilità per i 40-44t da verificare; fonte ATMB.",
+        "title": "Cantiere con scambio di carreggiata su A5 per distacco materiale roccioso al km 125+740 dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)",
+        "details": "A5 Aosta - Monte Bianco tra km 116+900 e km 130+950, direzione Francia → Italia; fonte RAV. · A5 Aosta - Monte Bianco tra km 110+900 e km 112+700, direzione Francia → Italia; fonte RAV. · A40 tra Bonneville Zone Industrielle (n°17) e Cluses (n°19), direzione Francia → Italia; deviazione senza indicazioni per i mezzi pesanti: praticabilità per i 40-44t da verificare; fonte ATMB.",
         "micro_stops": "",
         "event_ids": [
-          "7724aee57b4c",
-          "b7bd7edb372a",
-          "1214b6746977"
+          "6e43b1d556b5",
+          "880d6cbd4d89",
+          "3246b095d294"
         ],
         "segments": [
           {
@@ -456,7 +456,7 @@
       "is_today": false,
       "frejus": {
         "status": "BLOCCO_TOTALE",
-        "title": "Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)",
+        "title": "Chiusura notturna totale del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)",
         "details": "Traforo del Fréjus T4, entrambe le direzioni; nessun itinerario alternativo per i mezzi pesanti 40-44t; fonte SFTRF.",
         "micro_stops": "",
         "event_ids": [
@@ -477,12 +477,12 @@
       },
       "monte_bianco": {
         "status": "RESTRIZIONE",
-        "title": "Cantiere con scambio di carreggiata su A5 per distacco di materiale roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)",
-        "details": "A5 Aosta - Monte Bianco km 116+900 - 130+950, entrambe le direzioni; fonte RAV. · A5 Aosta - Monte Bianco km 110+900 - 112+700, entrambe le direzioni; fonte RAV.",
+        "title": "Cantiere con scambio di carreggiata su A5 per distacco materiale roccioso al km 125+740 dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)",
+        "details": "A5 Aosta - Monte Bianco tra km 116+900 e km 130+950, direzione Francia → Italia; fonte RAV. · A5 Aosta - Monte Bianco tra km 110+900 e km 112+700, direzione Francia → Italia; fonte RAV.",
         "micro_stops": "",
         "event_ids": [
-          "7724aee57b4c",
-          "b7bd7edb372a"
+          "6e43b1d556b5",
+          "880d6cbd4d89"
         ],
         "segments": [
           {
@@ -499,7 +499,7 @@
       "is_today": false,
       "frejus": {
         "status": "BLOCCO_TOTALE",
-        "title": "Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)",
+        "title": "Chiusura notturna totale del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)",
         "details": "Traforo del Fréjus T4, entrambe le direzioni; nessun itinerario alternativo per i mezzi pesanti 40-44t; fonte SFTRF. · A32 tratta Oulx - Susa est, direzione Francia → Italia; deviazione senza indicazioni per i mezzi pesanti: praticabilità per i 40-44t da verificare; fonte SITAF. · A32 svincolo di Borgone, entrambe le direzioni; chiuso solo lo svincolo: il transito sul corridoio prosegue; deviazione senza indicazioni per i mezzi pesanti: praticabilità per i 40-44t da verificare; fonte SITAF.",
         "micro_stops": "",
         "event_ids": [
@@ -527,12 +527,12 @@
       },
       "monte_bianco": {
         "status": "RESTRIZIONE",
-        "title": "Cantiere con scambio di carreggiata su A5 per distacco di materiale roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)",
-        "details": "A5 Aosta - Monte Bianco km 116+900 - 130+950, entrambe le direzioni; fonte RAV. · A5 Aosta - Monte Bianco km 110+900 - 112+700, entrambe le direzioni; fonte RAV.",
+        "title": "Cantiere con scambio di carreggiata su A5 per distacco materiale roccioso al km 125+740 dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)",
+        "details": "A5 Aosta - Monte Bianco tra km 116+900 e km 130+950, direzione Francia → Italia; fonte RAV. · A5 Aosta - Monte Bianco tra km 110+900 e km 112+700, direzione Francia → Italia; fonte RAV.",
         "micro_stops": "",
         "event_ids": [
-          "7724aee57b4c",
-          "b7bd7edb372a"
+          "6e43b1d556b5",
+          "880d6cbd4d89"
         ],
         "segments": [
           {
@@ -549,7 +549,7 @@
       "is_today": false,
       "frejus": {
         "status": "BLOCCO_TOTALE",
-        "title": "Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)",
+        "title": "Chiusura notturna totale del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)",
         "details": "Traforo del Fréjus T4, entrambe le direzioni; nessun itinerario alternativo per i mezzi pesanti 40-44t; fonte SFTRF. · A32 tratta Susa - Oulx ovest, direzione Italia → Francia; deviazione senza indicazioni per i mezzi pesanti: praticabilità per i 40-44t da verificare; fonte SITAF. · A32 svincolo di Avigliana ovest, entrambe le direzioni; chiuso solo lo svincolo: il transito sul corridoio prosegue; deviazione senza indicazioni per i mezzi pesanti: praticabilità per i 40-44t da verificare; fonte SITAF.",
         "micro_stops": "",
         "event_ids": [
@@ -582,12 +582,12 @@
       },
       "monte_bianco": {
         "status": "RESTRIZIONE",
-        "title": "Cantiere con scambio di carreggiata su A5 per distacco di materiale roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)",
-        "details": "A5 Aosta - Monte Bianco km 116+900 - 130+950, entrambe le direzioni; fonte RAV. · A5 Aosta - Monte Bianco km 110+900 - 112+700, entrambe le direzioni; fonte RAV.",
+        "title": "Cantiere con scambio di carreggiata su A5 per distacco materiale roccioso al km 125+740 dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)",
+        "details": "A5 Aosta - Monte Bianco tra km 116+900 e km 130+950, direzione Francia → Italia; fonte RAV. · A5 Aosta - Monte Bianco tra km 110+900 e km 112+700, direzione Francia → Italia; fonte RAV.",
         "micro_stops": "",
         "event_ids": [
-          "7724aee57b4c",
-          "b7bd7edb372a"
+          "6e43b1d556b5",
+          "880d6cbd4d89"
         ],
         "segments": [
           {
@@ -604,7 +604,7 @@
       "is_today": false,
       "frejus": {
         "status": "RESTRIZIONE",
-        "title": "Chiusura notturna della tratta Susa - Oulx ovest in direzione Bardonecchia 22:00-06:00 (durata: 8 ore)",
+        "title": "Chiusura notturna A32 tra Susa e Oulx ovest in direzione Bardonecchia 22:00-06:00 (durata: 8 ore)",
         "details": "A32 tratta Susa - Oulx ovest, direzione Italia → Francia; deviazione senza indicazioni per i mezzi pesanti: praticabilità per i 40-44t da verificare; fonte SITAF. · A32 svincolo di Avigliana ovest, entrambe le direzioni; chiuso solo lo svincolo: il transito sul corridoio prosegue; deviazione senza indicazioni per i mezzi pesanti: praticabilità per i 40-44t da verificare; fonte SITAF.",
         "micro_stops": "Stop tecnico 22:30-23:15 (direzione Francia → Italia)",
         "event_ids": [
@@ -637,12 +637,12 @@
       },
       "monte_bianco": {
         "status": "RESTRIZIONE",
-        "title": "Cantiere con scambio di carreggiata su A5 per distacco di materiale roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)",
-        "details": "A5 Aosta - Monte Bianco km 116+900 - 130+950, entrambe le direzioni; fonte RAV. · A5 Aosta - Monte Bianco km 110+900 - 112+700, entrambe le direzioni; fonte RAV.",
+        "title": "Cantiere con scambio di carreggiata su A5 per distacco materiale roccioso al km 125+740 dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)",
+        "details": "A5 Aosta - Monte Bianco tra km 116+900 e km 130+950, direzione Francia → Italia; fonte RAV. · A5 Aosta - Monte Bianco tra km 110+900 e km 112+700, direzione Francia → Italia; fonte RAV.",
         "micro_stops": "",
         "event_ids": [
-          "7724aee57b4c",
-          "b7bd7edb372a"
+          "6e43b1d556b5",
+          "880d6cbd4d89"
         ],
         "segments": [
           {
@@ -659,7 +659,7 @@
       "is_today": false,
       "frejus": {
         "status": "RESTRIZIONE",
-        "title": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage 04:30-05:15 (durata: 45 min)",
+        "title": "Fermo tecnico al Traforo del Fréjus per rimozione cantiere e balisage 04:30-05:15 (durata: 45 min)",
         "details": "Traforo del Fréjus T4, direzione Francia → Italia; fonte SFTRF.",
         "micro_stops": "Stop tecnico 04:30-05:15 (direzione Francia → Italia)",
         "event_ids": [
@@ -714,7 +714,7 @@
       "is_today": false,
       "frejus": {
         "status": "RESTRIZIONE",
-        "title": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage 22:30-23:15 (durata: 45 min)",
+        "title": "Fermo tecnico al Traforo del Fréjus per posa cantiere e balisage 22:30-23:15 (durata: 45 min)",
         "details": "Traforo del Fréjus T4, direzione Francia → Italia; fonte SFTRF.",
         "micro_stops": "Stop tecnico 22:30-23:15 (direzione Francia → Italia)",
         "event_ids": [
@@ -743,7 +743,7 @@
       "is_today": false,
       "frejus": {
         "status": "RESTRIZIONE",
-        "title": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage 04:30-05:15 (durata: 45 min)",
+        "title": "Fermo tecnico al Traforo del Fréjus per rimozione cantiere e balisage 04:30-05:15 (durata: 45 min)",
         "details": "Traforo del Fréjus T4, direzione Francia → Italia; fonte SFTRF.",
         "micro_stops": "Stop tecnico 04:30-05:15 (direzione Francia → Italia); Stop tecnico 22:30-23:15 (direzione Francia → Italia)",
         "event_ids": [
@@ -778,7 +778,7 @@
       "is_today": false,
       "frejus": {
         "status": "RESTRIZIONE",
-        "title": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage 04:30-05:15 (durata: 45 min)",
+        "title": "Fermo tecnico al Traforo del Fréjus per rimozione cantiere e balisage 04:30-05:15 (durata: 45 min)",
         "details": "Traforo del Fréjus T4, direzione Francia → Italia; fonte SFTRF.",
         "micro_stops": "Stop tecnico 04:30-05:15 (direzione Francia → Italia); Stop tecnico 22:30-23:15 (direzione Francia → Italia)",
         "event_ids": [
