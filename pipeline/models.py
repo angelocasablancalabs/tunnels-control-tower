@@ -26,7 +26,7 @@ from pydantic import (
 from pipeline.sources import operator_for_url
 
 ROME = ZoneInfo("Europe/Rome")
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 class Corridor(StrEnum):
@@ -177,13 +177,20 @@ class Event(BaseModel):
 
 
 class Segment(BaseModel):
-    """Fascia oraria del giorno in minuti dalla mezzanotte (orologio locale)."""
+    """Fascia oraria del giorno in minuti dalla mezzanotte (orologio locale).
+
+    Una fascia vale per un solo senso di marcia: un evento in entrambe le direzioni
+    produce due fasce identiche, una per binario. Tipi: closed (blocco), restricted
+    (il 40-44t passa), unverified (deviazione non indicata: da verificare), micro
+    (stop tecnico di almeno 45 minuti).
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+    direction: Literal["IT_FR", "FR_IT"]
     start_min: int = Field(ge=0, le=1440)
     end_min: int = Field(ge=0, le=1440)
-    type: Literal["closed", "restricted", "micro"]
+    type: Literal["closed", "restricted", "unverified", "micro"]
 
 
 class CorridorDay(BaseModel):
@@ -209,7 +216,7 @@ class QuickStatus(BaseModel):
 
 
 class Snapshot(BaseModel):
-    schema_version: Literal[2] = SCHEMA_VERSION
+    schema_version: Literal[3] = SCHEMA_VERSION
     last_updated: str  # "YYYY-MM-DD HH:MM" ora di Roma, formato storico letto dalla UI
     generated_at: datetime
     window_start: date

@@ -9,6 +9,9 @@ Regole di business (unico punto in cui sono definite):
 - La coda di una chiusura notturna (es. 23:00-06:00) NON cambia lo stato del giorno
   dopo, ma colora comunque le sue prime ore nella timeline: stesso comportamento
   della UI v1 con il "prevDay".
+- Timeline (segments): una fascia per senso di marcia (IT_FR, FR_IT); un evento in
+  entrambe le direzioni colora entrambi i binari. Svincoli chiusi e stop tecnici
+  sotto i 45 minuti restano solo nel testo.
 - Titoli, durate e orari sono formattati qui, non dal modello linguistico.
 """
 
@@ -36,6 +39,8 @@ from pipeline.models import (
 WINDOW_DAYS = 10
 MINUTES_PER_DAY = 1440
 MULTI_DAY = timedelta(hours=24)
+# Stop tecnici: dai 45 minuti in su (inclusi) compaiono sul binario, sotto solo nel testo.
+MICRO_STOP_MIN_ON_TIMELINE = timedelta(minutes=45)
 
 DAY_NAMES_IT = ("Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica")
 
@@ -166,28 +171,50 @@ def _severity_key(event: Event) -> tuple[int, datetime]:
     return (-IMPACT_RANK[event.impact], event.start)
 
 
-def _segment_type(event: Event) -> str:
+def _segment_type(event: Event) -> str | None:
+    """Colore dell'evento sul binario; None = solo nel testo, binario invariato.
+
+    - svincolo chiuso: il transito sul corridoio prosegue -> solo testo;
+    - stop tecnico sotto i 45 minuti -> solo testo;
+    - deviazione non indicata dalla fonte -> 'unverified' (da verificare).
+    """
     if event.impact is Impact.BLOCCO_TOTALE:
         return "closed"
+    if event.kind is Kind.CHIUSURA_SVINCOLO:
+        return None
     if event.kind is Kind.MICRO_STOP:
-        return "micro"
+        return "micro" if event.end - event.start >= MICRO_STOP_MIN_ON_TIMELINE else None
+    if event.hgv_detour is HgvDetour.NON_INDICATA:
+        return "unverified"
     return "restricted"
 
 
+def _segment_directions(event: Event) -> tuple[str, ...]:
+    if event.direction is Direction.ENTRAMBE:
+        return (Direction.IT_FR.value, Direction.FR_IT.value)
+    return (event.direction.value,)
+
+
 def _merge_segments(raw: list[Segment]) -> list[Segment]:
-    """Unisce le fasce sovrapposte o contigue dello stesso tipo."""
+    """Unisce le fasce sovrapposte o contigue dello stesso senso e dello stesso tipo."""
     merged: list[Segment] = []
-    for seg in sorted(raw, key=lambda s: (s.type, s.start_min, s.end_min)):
+    for seg in sorted(raw, key=lambda s: (s.direction, s.type, s.start_min, s.end_min)):
         last = merged[-1] if merged else None
-        if last and last.type == seg.type and seg.start_min <= last.end_min:
+        if (
+            last
+            and last.direction == seg.direction
+            and last.type == seg.type
+            and seg.start_min <= last.end_min
+        ):
             merged[-1] = Segment(
+                direction=seg.direction,
                 start_min=last.start_min,
                 end_min=max(last.end_min, seg.end_min),
                 type=seg.type,
             )
         else:
             merged.append(seg)
-    return sorted(merged, key=lambda s: (s.start_min, s.end_min, s.type))
+    return sorted(merged, key=lambda s: (s.direction, s.start_min, s.end_min, s.type))
 
 
 def build_corridor_day(events: list[Event], day: date) -> CorridorDay:
@@ -195,9 +222,13 @@ def build_corridor_day(events: list[Event], day: date) -> CorridorDay:
 
     segments = []
     for event in events:
+        seg_type = _segment_type(event)
         window = clip_to_day(event, day)
-        if window:
-            segments.append(Segment(start_min=window[0], end_min=window[1], type=_segment_type(event)))
+        if seg_type and window:
+            segments.extend(
+                Segment(direction=d, start_min=window[0], end_min=window[1], type=seg_type)
+                for d in _segment_directions(event)
+            )
 
     if not attached:
         return CorridorDay(

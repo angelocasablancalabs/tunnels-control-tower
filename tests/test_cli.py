@@ -33,7 +33,7 @@ def test_from_raw_writes_snapshot_without_api(tmp_path, capsys):
 
     assert run(["--from-raw", str(raw), "--out", str(out)]) == 0
     snapshot = json.loads(out.read_text(encoding="utf-8"))
-    assert snapshot["schema_version"] == 2
+    assert snapshot["schema_version"] == 3
     assert len(snapshot["days"]) == 10
     assert "nessuna chiamata API" in capsys.readouterr().out
 
