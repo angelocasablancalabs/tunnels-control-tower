@@ -45,7 +45,13 @@
 
 - ✅ **Done 2026-11-30:** `.venv` recreated (Python 3.14.0), `requirements-dev.txt` installed, `pytest` 82
   passed, `python -m pipeline --dry-run` 8/8 sources, `npm run lint` / `npm run build` green.
-  Checklist item 2 above (verify the 10:15 dispatch) was **not** done in that session.
+  Checklist item 2 above: ✅ **first external dispatch proven end to end** — `deploy.yml` run
+  `46388841405`, event `workflow_dispatch`, 10:15 Rome, success; `shadow-v2.yml` run `46389202562`
+  (`workflow_run`, 10:18) success; compare `data/compare/2026-11-30/1018.json` → 15/20 cells match, the 5
+  differences are all Monte Bianco 30/11-04/12 (v1 REGOLARE, v2 RESTRIZIONE: A5 carriageway crossover for
+  rockfall, 21/11 15:00 → 04/12 12:00). Still to check: the 17:15 dispatch and cron-job.org *Cronologia*
+  (HTTP 204). `gh` is not installed on this PC: the public REST API
+  (`/repos/<owner>/<repo>/actions/workflows/deploy.yml/runs`) works without login.
 - ⚠️ **Windows gotcha (Claude Code sandbox):** the sandbox puts a *low* mandatory integrity label on the
   project folder, so any `.exe` inside it (e.g. `.venv\Scripts\python.exe`) runs at low integrity and
   cannot write to `%TEMP%` or `%LOCALAPPDATA%\pip`: pip and `tempfile` then spin at 100% CPU and drop
