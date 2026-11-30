@@ -2,6 +2,17 @@
 
 @theme {
   --font-sans: 'Montserrat', sans-serif;
+  /* Giallo ocra: restrizione sul binario (il 40-44t passa). */
+  --color-ocra-300: #dcb04e;
+}
+
+/* Binario: tratteggio sopra l'ocra = deviazione da verificare. */
+.rail-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 4px,
+    rgb(255 255 255 / 0.6) 4px 7px
+  );
 }
 
 body {

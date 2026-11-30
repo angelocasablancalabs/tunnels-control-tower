@@ -1,12 +1,24 @@
 # PROGRESS.md — Baseline Audit, Technical Debt & Roadmap
 
 > Single source of truth for cross-session agent memory. **Read §0 first; append to §5 and rewrite §0 after finishing** (see `AGENTS.md` §7).
-> §0 updated: **2026-11-30** (Windows office PC: setup only) · Branch: `main` · Version: `0.0.0`
+> §0 updated: **2026-11-30** evening (Windows office PC: binari per senso, branch) · Branch: `main` · Version: `0.0.0`
 > Last full audit: **2026-10-16** (§1-§2 baseline, kept for history; §1 rows annotated where the state has since changed).
 
 ---
 
 ## 0. Where we are / next steps (rewritten at the end of every session)
+
+### Update 2026-11-30, evening — binari per senso di marcia (branch, not merged)
+
+- Branch `feat/binari-per-senso`: pipeline v2 schema 3 (fasce per senso) + UI con binario doppio che legge
+  `traffic_data_v2.json`. Dettagli e decisioni dell'owner in §5. **Da rivedere e unire a `main`.**
+- Decisioni dell'owner (2026-11-30): il binario misura il **corridoio** (traforo + arterie A32/A43/A40/A5),
+  non il solo traforo; rosso = nessun transito 40-44t, giallo ocra = passa (deviazione aperta, cantiere,
+  senso unico alternato), ocra tratteggiato = deviazione da verificare; svincoli solo testo; stop tecnici
+  sul binario da 45 minuti inclusi.
+- Aperto: le ordinanze di blocco PL nelle aree di stoccaggio (prefetture, es. caso Orelle) non sono coperte
+  dalle fonti in whitelist; aggiungere una fonte è ASK FIRST.
+- Prossimo: cut-over (fase 4), così il deploy usa lo snapshot v2 del giro corrente.
 
 ### State on 2026-11-29, end of day
 
@@ -225,6 +237,34 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 ---
 
 ## 5. Last Session Notes
+
+### 2026-11-30 (sera) — Binari per senso di marcia (branch `feat/binari-per-senso`)
+
+- **Changed:**
+  - `pipeline/models.py` — `Segment` ha il campo `direction` (`IT_FR` / `FR_IT`) e il nuovo tipo
+    `unverified`; `SCHEMA_VERSION` 2 → 3 (decisione dell'owner: binario doppio).
+  - `pipeline/derive.py` — fasce per senso: un evento in entrambe le direzioni colora entrambi i binari;
+    deviazione non indicata → `unverified`; svincolo chiuso e stop tecnici sotto i 45 minuti (45 incluso
+    sul binario) solo nel testo. Regole di smistamento (`classify_impact`, aggancio ai giorni) invariate.
+  - `tests/test_derive.py`, `tests/test_cli.py` — attese aggiornate allo schema 3 + 4 test nuovi
+    (senso unico, binari uniti separatamente, stop sotto 45 minuti, cantiere/deviazione aperta).
+  - `src/App.jsx` — la UI legge `traffic_data_v2.json` (override `VITE_DATA_FILE` invariato); binario
+    doppio fisso (sinistra IT→FR con freccia su, destra FR→IT con freccia giù); colori: verde aperto,
+    rosso blocco, giallo ocra restrizione, ocra tratteggiato "da verificare", giallo con bordo ambra stop
+    tecnico. Rimossi `detectNightClosure`, `getDaySegments`, `parseMicroStops` (sostituiti dai
+    `segments` v2, come da roadmap fase 5). Fasce senza `direction` (snapshot schema 2) valgono per
+    entrambi i binari.
+  - `src/index.css` — token colore ocra in `@theme` e classe CSS del tratteggio.
+- **Verified:** `python -m pytest` → 86 passed; `npm run lint` → exit 0, nessun problema;
+  `npm run build` → exit 0, 1921 moduli, `index-DngWPFPD.js` 243,59 kB / gzip 75,41 kB,
+  `index-CpmCcm1O.css` 24,96 kB. Anteprima locale (dev server, snapshot v2 rigenerato offline con
+  `--from-raw data/history/2026-11-30/1718.json`, poi ripristinato): desktop e 375 px ok, nessun errore
+  in console.
+- **Debt touched:** roadmap fase 5 (parziale: timeline da `segments`).
+- **Blocked / needs decision:** merge su `main` dopo revisione dell'owner. Dopo il merge il sito legge il
+  file v2 committato dal bot shadow, che arriva **dopo** il deploy: il sito mostra lo snapshot v2 del giro
+  precedente finché non si fa il cut-over (fase 4). In locale `.env.local` punta ancora al vecchio
+  `traffic_data_whitelist.json`: togliere quella riga per vedere i dati v2 con `npm run dev`.
 
 ### 2026-11-30 — PC Windows riallineato a `main`, venv ricreato, `tzdata` per Windows
 
