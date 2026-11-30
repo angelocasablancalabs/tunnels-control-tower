@@ -1,0 +1,189 @@
+{
+  "v1_last_updated": "2026-11-30 10:16",
+  "v2_last_updated": "2026-11-30 10:18",
+  "v2_generated_at": "2026-11-30T10:18:19.543088+01:00",
+  "cells": 20,
+  "matches": 15,
+  "rows": [
+    {
+      "date": "2026-11-30",
+      "corridor": "frejus",
+      "v1_status": "BLOCCO_TOTALE",
+      "v2_status": "BLOCCO_TOTALE",
+      "match": true,
+      "v1_title": "Blocco Totale Notturno Traforo Fréjus T4 23:00-06:00 (durata: 7 ore)",
+      "v2_title": "Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)"
+    },
+    {
+      "date": "2026-11-30",
+      "corridor": "monte_bianco",
+      "v1_status": "REGOLARE",
+      "v2_status": "RESTRIZIONE",
+      "match": false,
+      "v1_title": "Transito Regolare",
+      "v2_title": "Cantiere con scambio di carreggiata su A5 per distacco di materiale roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-01",
+      "corridor": "frejus",
+      "v1_status": "BLOCCO_TOTALE",
+      "v2_status": "BLOCCO_TOTALE",
+      "match": true,
+      "v1_title": "Blocco Totale Notturno Traforo Fréjus T4 23:00-06:00 (durata: 7 ore)",
+      "v2_title": "Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)"
+    },
+    {
+      "date": "2026-12-01",
+      "corridor": "monte_bianco",
+      "v1_status": "REGOLARE",
+      "v2_status": "RESTRIZIONE",
+      "match": false,
+      "v1_title": "Transito Regolare",
+      "v2_title": "Cantiere con scambio di carreggiata su A5 per distacco di materiale roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-02",
+      "corridor": "frejus",
+      "v1_status": "BLOCCO_TOTALE",
+      "v2_status": "BLOCCO_TOTALE",
+      "match": true,
+      "v1_title": "Blocco Totale Notturno Traforo Fréjus T4 23:00-06:00 (durata: 7 ore)",
+      "v2_title": "Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)"
+    },
+    {
+      "date": "2026-12-02",
+      "corridor": "monte_bianco",
+      "v1_status": "REGOLARE",
+      "v2_status": "RESTRIZIONE",
+      "match": false,
+      "v1_title": "Transito Regolare",
+      "v2_title": "Cantiere con scambio di carreggiata su A5 per distacco di materiale roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-03",
+      "corridor": "frejus",
+      "v1_status": "BLOCCO_TOTALE",
+      "v2_status": "BLOCCO_TOTALE",
+      "match": true,
+      "v1_title": "Blocco Totale Notturno Traforo Fréjus T4 23:00-06:00 (durata: 7 ore)",
+      "v2_title": "Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)"
+    },
+    {
+      "date": "2026-12-03",
+      "corridor": "monte_bianco",
+      "v1_status": "REGOLARE",
+      "v2_status": "RESTRIZIONE",
+      "match": false,
+      "v1_title": "Transito Regolare",
+      "v2_title": "Cantiere con scambio di carreggiata su A5 per distacco di materiale roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-04",
+      "corridor": "frejus",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Micro-stop Tecnico Fréjus T4 22:30-23:15 (durata: 45 min)",
+      "v2_title": "Chiusura notturna della tratta Susa - Oulx ovest in direzione Bardonecchia 22:00-06:00 (durata: 8 ore)"
+    },
+    {
+      "date": "2026-12-04",
+      "corridor": "monte_bianco",
+      "v1_status": "REGOLARE",
+      "v2_status": "RESTRIZIONE",
+      "match": false,
+      "v1_title": "Transito Regolare",
+      "v2_title": "Cantiere con scambio di carreggiata su A5 per distacco di materiale roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-05",
+      "corridor": "frejus",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Micro-stop Tecnico Fréjus T4 04:30-05:15 (durata: 45 min)",
+      "v2_title": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage 04:30-05:15 (durata: 45 min)"
+    },
+    {
+      "date": "2026-12-05",
+      "corridor": "monte_bianco",
+      "v1_status": "REGOLARE",
+      "v2_status": "REGOLARE",
+      "match": true,
+      "v1_title": "Transito Regolare",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-06",
+      "corridor": "frejus",
+      "v1_status": "REGOLARE",
+      "v2_status": "REGOLARE",
+      "match": true,
+      "v1_title": "Transito Regolare",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-06",
+      "corridor": "monte_bianco",
+      "v1_status": "REGOLARE",
+      "v2_status": "REGOLARE",
+      "match": true,
+      "v1_title": "Transito Regolare",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-07",
+      "corridor": "frejus",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Micro-stop Tecnico Fréjus T4 22:30-23:15 (durata: 45 min)",
+      "v2_title": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage 22:30-23:15 (durata: 45 min)"
+    },
+    {
+      "date": "2026-12-07",
+      "corridor": "monte_bianco",
+      "v1_status": "REGOLARE",
+      "v2_status": "REGOLARE",
+      "match": true,
+      "v1_title": "Transito Regolare",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-08",
+      "corridor": "frejus",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Micro-stop Tecnici Fréjus T4 04:30-05:15 e 22:30-23:15 (durata: 45 min ciascuno)",
+      "v2_title": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage 04:30-05:15 (durata: 45 min)"
+    },
+    {
+      "date": "2026-12-08",
+      "corridor": "monte_bianco",
+      "v1_status": "REGOLARE",
+      "v2_status": "REGOLARE",
+      "match": true,
+      "v1_title": "Transito Regolare",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-09",
+      "corridor": "frejus",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Micro-stop Tecnici Fréjus T4 04:30-05:15 e 22:30-23:15 (durata: 45 min ciascuno)",
+      "v2_title": "Breve interruzione della circolazione al Traforo del Fréjus per operazioni di balisage 04:30-05:15 (durata: 45 min)"
+    },
+    {
+      "date": "2026-12-09",
+      "corridor": "monte_bianco",
+      "v1_status": "REGOLARE",
+      "v2_status": "REGOLARE",
+      "match": true,
+      "v1_title": "Transito Regolare",
+      "v2_title": "Transito Regolare"
+    }
+  ]
+}
