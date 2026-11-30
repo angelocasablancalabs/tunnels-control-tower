@@ -1,7 +1,7 @@
 # PROGRESS.md — Baseline Audit, Technical Debt & Roadmap
 
 > Single source of truth for cross-session agent memory. **Read §0 first; append to §5 and rewrite §0 after finishing** (see `AGENTS.md` §7).
-> §0 updated: **2026-11-29** (end of session, macOS) · Branch: `main` · Version: `0.0.0`
+> §0 updated: **2026-11-30** (Windows office PC: setup only) · Branch: `main` · Version: `0.0.0`
 > Last full audit: **2026-10-16** (§1-§2 baseline, kept for history; §1 rows annotated where the state has since changed).
 
 ---
@@ -41,14 +41,24 @@
    Actions). Note recurring differences and whether v1 or v2 is right, against the official source.
 4. Then continue with roadmap phase 4 below.
 
-### Office PC (Windows) — one-off setup, only what is needed
+### Office PC (Windows) — setup status
 
-- Frontend: `npm ci`, `npm run lint`, `npm run build` (Node ≥ 24 already verified there in October).
-- Python, only to run tests or the pipeline locally:
-  `python -m venv .venv` → `.venv\Scripts\activate` → `python -m pip install -r requirements-dev.txt` →
-  `python -m pytest` (expected: 82 passed).
+- ✅ **Done 2026-11-30:** `.venv` recreated (Python 3.14.0), `requirements-dev.txt` installed, `pytest` 82
+  passed, `python -m pipeline --dry-run` 8/8 sources, `npm run lint` / `npm run build` green.
+  Checklist item 2 above (verify the 10:15 dispatch) was **not** done in that session.
+- ⚠️ **Windows gotcha (Claude Code sandbox):** the sandbox puts a *low* mandatory integrity label on the
+  project folder, so any `.exe` inside it (e.g. `.venv\Scripts\python.exe`) runs at low integrity and
+  cannot write to `%TEMP%` or `%LOCALAPPDATA%\pip`: pip and `tempfile` then spin at 100% CPU and drop
+  `pip-*` / `tmp*` folders into the repo. Fix (done on this PC, owner-run): before creating the venv,
+  `icacls .venv /setintegritylevel "(OI)(CI)M"` on the empty `.venv` folder, then
+  `python -m venv --clear .venv`. Check: `icacls .venv\Scripts\python.exe` must show *medium*.
+- Windows needs `tzdata` for `zoneinfo` (`Europe/Rome`); it is now in `requirements.txt` with a
+  `sys_platform == "win32"` marker, so macOS and CI are unaffected.
 - A local full run also needs `%USERPROFILE%\.config\tunnels-control-tower\secrets.env` (copy of
-  `.env.example` with `GEMINI_API_KEY=`; the owner pastes the key). Not needed just to read data or check CI.
+  `.env.example` with `GEMINI_API_KEY=`; the owner pastes the key). **Not yet created on this PC.**
+- Local branch `backup/windows-2026-10-28` (never pushed) keeps an unpushed October commit on the legacy
+  whitelist A/B scripts, discarded by the owner in favour of the macOS v2 work. Delete it when no longer
+  wanted: `git branch -D backup/windows-2026-10-28`.
 
 ### Roadmap of the backend rewrite
 
@@ -209,6 +219,25 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 ---
 
 ## 5. Last Session Notes
+
+### 2026-11-30 — PC Windows riallineato a `main`, venv ricreato, `tzdata` per Windows
+
+- **Changed:**
+  - `requirements.txt` — aggiunto `tzdata==2026.6; sys_platform == "win32"` (approvato dall'owner):
+    Windows non ha il database IANA, e `pipeline/models.py` falliva all'import con
+    `ZoneInfoNotFoundError: 'Europe/Rome'` (stessa sorte per `check_freshness.py`). Ultima versione PyPI
+    verificata oggi. macOS e CI (Linux) non installano nulla di nuovo.
+  - `PROGRESS.md` — §0 aggiornato (stato del PC Windows, nota sull'etichetta di integrità) e questa voce.
+  - Fuori dai file tracciati: merge bloccato annullato; `main` riportato a `origin/main` scartando il
+    commit locale non pushato `4c696b6` del 28/10 (decisione dell'owner; copia nel branch locale
+    `backup/windows-2026-10-28`); `.venv` ricreato con etichetta di integrità media.
+- **Verified:** `python -m pytest` → 82 passed, 1 warning (DeprecationWarning interno a `google-genai`
+  su Python 3.14); `python -m pipeline --dry-run` → 8/8 fonti, 6 PDF, 1 immagine, nessuna chiamata API;
+  `npm run lint` → exit 0, nessun problema; `npm run build` → exit 0, `vite v8.3.4`, 1921 moduli,
+  `index-BrtPqRGY.js` 243,77 kB / gzip 75,47 kB, `index-yPGJ-QiY.css` 24,20 kB (hash invariati).
+- **Debt touched:** none
+- **Blocked / needs decision:** verifica del dispatch cron-job.org delle 10:15 non ancora fatta (§0 punto 2);
+  `secrets.env` non ancora creato su questo PC.
 
 ### 2026-11-29 — Pianificatore esterno su cron-job.org e allineamento della documentazione
 
