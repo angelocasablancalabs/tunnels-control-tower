@@ -298,7 +298,7 @@ def test_micro_stop_under_45_minutes_stays_in_text_only(make_event):
     assert day.micro_stops == "Stop tecnico 04:30-05:14 (direzione Francia → Italia)"
 
 
-def test_open_detour_and_works_are_restricted_not_unverified(make_event):
+def test_works_stay_in_text_only_and_keep_restriction_status(make_event):
     works = make_event(
         corridor="monte_bianco",
         location="A5 Aosta - Monte Bianco",
@@ -310,4 +310,18 @@ def test_open_detour_and_works_are_restricted_not_unverified(make_event):
         source={"url": "https://www.ravspa.it/news", "quote": "Testo di prova per i test automatici."},
     )
     day = build_corridor_day([works], date(2026, 11, 30))
-    assert day.segments == both((8, 0, 18, 0, "restricted"))
+    assert day.segments == []  # binario verde: il 40-44t passa, la nota resta nel testo
+    assert day.status is Impact.RESTRIZIONE
+    assert "A5 Aosta - Monte Bianco" in day.details
+
+
+def test_alternating_one_way_stays_restricted_on_the_rail(make_event):
+    one_way = make_event(
+        kind="SENSO_UNICO_ALTERNATO",
+        hgv_detour="NON_APPLICABILE",
+        start=datetime(2026, 11, 30, 8, 0),
+        end=datetime(2026, 11, 30, 12, 0),
+        description="Senso unico alternato T4",
+    )
+    day = build_corridor_day([one_way], date(2026, 11, 30))
+    assert day.segments == both((8, 0, 12, 0, "restricted"))
