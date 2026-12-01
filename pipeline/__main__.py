@@ -24,7 +24,7 @@ from pipeline.models import ROME
 from pipeline.publish import history_path, history_record, write_json_atomic, write_snapshot
 from pipeline.sources import SOURCES
 
-DEFAULT_OUT = Path("public") / "traffic_data_v2.json"
+DEFAULT_OUT = Path("public") / "traffic_data.json"
 DEFAULT_HISTORY = Path("data") / "history"
 SECRETS_FILE = Path.home() / ".config" / "tunnels-control-tower" / "secrets.env"
 

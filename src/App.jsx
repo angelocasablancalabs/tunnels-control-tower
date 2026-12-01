@@ -190,6 +190,9 @@ const CorridorContent = ({ corridor, corridorKey }) => {
 // (cambiano solo i colori): a sinistra IT→FR (↑), a destra FR→IT (↓); 00h in alto.
 const TimelineRibbon = ({ day, corridorKey }) => {
   const corridorData = day?.[corridorKey];
+  // Senza fasce orarie (snapshot non v2) il binario non può dire "aperto": resta grigio.
+  const hasTimeline = Array.isArray(corridorData?.segments);
+  const railBg = hasTimeline ? 'bg-emerald-200' : 'bg-slate-200';
 
   return (
     <div className="flex flex-col w-14 sm:w-16 self-stretch border-r border-slate-200 shrink-0 select-none">
@@ -209,7 +212,11 @@ const TimelineRibbon = ({ day, corridorKey }) => {
 
       <div className="relative flex-1 flex gap-px bg-white">
         {RAIL_DIRECTIONS.map(({ key, name }) => (
-          <div key={key} className="relative flex-1 bg-emerald-200 overflow-hidden">
+          <div
+            key={key}
+            className={`relative flex-1 ${railBg} overflow-hidden`}
+            title={hasTimeline ? undefined : 'Fasce orarie non disponibili'}
+          >
             {getRailSegments(corridorData, key).map((seg, idx) => {
               const style = SEGMENT_STYLES[seg.type];
               const topPct = (seg.start_min / MINUTES_PER_DAY) * 100;
@@ -258,7 +265,7 @@ export default function App() {
   useEffect(() => {
     // Sorgente dati: snapshot della pipeline v2 (fasce orarie per senso di marcia).
     // VITE_DATA_FILE resta come override per prove locali.
-    const dataUrl = import.meta.env.VITE_DATA_FILE || 'traffic_data_v2.json';
+    const dataUrl = import.meta.env.VITE_DATA_FILE || 'traffic_data.json';
     fetch(`./${dataUrl}`)
       .then((res) => {
         if (!res.ok) throw new Error('Dati non trovati');
@@ -289,7 +296,7 @@ export default function App() {
         <AlertTriangle className="w-12 h-12 text-amber-500 mb-4" />
         <h2 className="text-xl font-bold mb-2">Dati non disponibili</h2>
         <p className="text-slate-400 text-center max-w-md">
-          Esegui <code className="text-blue-400 bg-slate-800 px-2 py-1 rounded">python fetch_traffic.py</code> per raccogliere i dati.
+          Esegui <code className="text-blue-400 bg-slate-800 px-2 py-1 rounded">python -m pipeline</code> per raccogliere i dati.
         </p>
       </div>
     );

@@ -2,7 +2,7 @@
 
 Contract for AI coding agents working in **tunnels-control-tower**. Read this file first, then `PROGRESS.md` (state of the world) and `README.md` (architecture).
 
-**Project shape:** static React 19 + Vite 8 SPA. No server, no database, no auth. UI language is **Italian** — keep all user-facing strings Italian. Data arrives as a committed static JSON contract (`public/traffic_data.json`) produced in CI by the **v1** pipeline `fetch_traffic.py` (Python + Gemini API). A rewritten **v2** pipeline (`pipeline/`, Python package, Pydantic, pytest) runs in **shadow mode** in CI and writes `public/traffic_data_v2.json`; the UI does not read it yet. The Python pipeline v2 has a **pytest** suite; the frontend has **no test runner and no type-checker**.
+**Project shape:** static React 19 + Vite 8 SPA. No server, no database, no auth. UI language is **Italian** — keep all user-facing strings Italian. Data arrives as a committed static JSON contract (`public/traffic_data.json`, schema 3) produced in CI by the **v2** pipeline (`pipeline/`, Python package, Pydantic, pytest, Gemini API) inside `deploy.yml`; the UI draws one timeline rail per travel direction from its `segments`. The **v1** script `fetch_traffic.py` is no longer run since the cut-over (2026-12-01) and is kept only until its scheduled removal. The Python pipeline has a **pytest** suite; the frontend has **no test runner and no type-checker**.
 
 **Start of every session:** `git pull`, then read `PROGRESS.md` §0 ("Where we are / next steps"), which is kept current at the end of each session. The owner works on two machines (macOS at home, Windows at the office): nothing outside the repository (agent memory, `.venv`, `secrets.env`) is shared between them.
 
@@ -18,11 +18,9 @@ Contract for AI coding agents working in **tunnels-control-tower**. Read this fi
 | Lint | `npm run lint` | ✅ passes (exit 0, zero problems) |
 | Analyze build output | `npm run preview` | ✅ |
 | Python env (per machine) | `python -m venv .venv` + `pip install -r requirements-dev.txt` | ✅ |
-| Test (pipeline v2 only) | `python -m pytest` | ✅ 82 passed (2026-11-29) |
+| Test (pipeline v2 only) | `python -m pytest` | ✅ 86 passed (2026-12-01) |
 | Pipeline v2, offline check | `python -m pipeline --dry-run` | ✅ network only, no API call |
-| Pipeline v2, full run | `python -m pipeline` → `public/traffic_data_v2.json` + `data/history/` | requires `GEMINI_API_KEY` (§4.12) |
-| Compare v1 / v2 | `python -m pipeline.compare` | ✅ |
-| Refresh v1 data (production) | `python fetch_traffic.py` | requires `GEMINI_API_KEY` in a local `.env` |
+| Pipeline v2, full run (production data) | `python -m pipeline` → `public/traffic_data.json` + `data/history/` | requires `GEMINI_API_KEY` (§4.12) |
 | Frontend test / typecheck | **does not exist** | 🚫 do not claim frontend tests pass |
 | Runtime | **Node** `^20.19.0 || ^22.13.0 || >=24` (verified on **v24.19.0** and **v26.8.1**, npm 11.17.0); **Python** ≥ 3.11 (verified 3.14.7) | ✅ |
 
@@ -89,9 +87,9 @@ Hard prohibitions derived from the audit. **Re-verified against live registries 
 ### ASK FIRST
 - Installing, upgrading or removing any dependency (e.g. `google-genai` 2.31.0 → 3.x is pending an owner decision).
 - Changing the `public/traffic_data.json` schema or the v2 `Snapshot`/`Event` schema, or modifying database schemas (none exist today).
-- Introducing breaking API changes, or any change to build/deploy configuration (`deploy.yml`, `shadow-v2.yml`, the external cron-job.org scheduler).
+- Introducing breaking API changes, or any change to build/deploy configuration (`deploy.yml`, the external cron-job.org scheduler).
 - Changing the v2 dispatch rules or the source whitelist (§2, §4.13).
-- Switching the UI from v1 to v2 data (roadmap phase 4/5).
+- Removing the retired v1 files (`fetch_traffic.py` and the legacy A/B scripts): planned as a separate commit after a few days of v2 in production.
 - Rewriting git history, force-pushing, or touching the repository remote.
 
 ### NEVER

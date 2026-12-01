@@ -1,24 +1,34 @@
 # PROGRESS.md — Baseline Audit, Technical Debt & Roadmap
 
 > Single source of truth for cross-session agent memory. **Read §0 first; append to §5 and rewrite §0 after finishing** (see `AGENTS.md` §7).
-> §0 updated: **2026-11-30** evening (Windows office PC: binari per senso, branch) · Branch: `main` · Version: `0.0.0`
+> §0 updated: **2026-12-01** (Windows office PC: binari per senso + cut-over v2, branch) · Branch: `main` · Version: `0.0.0`
 > Last full audit: **2026-10-16** (§1-§2 baseline, kept for history; §1 rows annotated where the state has since changed).
 
 ---
 
 ## 0. Where we are / next steps (rewritten at the end of every session)
 
-### Update 2026-11-30, evening — binari per senso di marcia (branch, not merged)
+### Update 2026-12-01 — cut-over v2 + binari per senso (branch `feat/binari-per-senso`, not merged)
 
-- Branch `feat/binari-per-senso`: pipeline v2 schema 3 (fasce per senso) + UI con binario doppio che legge
-  `traffic_data_v2.json`. Dettagli e decisioni dell'owner in §5. **Da rivedere e unire a `main`.**
-- Decisioni dell'owner (2026-11-30): il binario misura il **corridoio** (traforo + arterie A32/A43/A40/A5),
-  non il solo traforo; rosso = nessun transito 40-44t, giallo ocra = passa (deviazione aperta, cantiere,
-  senso unico alternato), ocra tratteggiato = deviazione da verificare; svincoli solo testo; stop tecnici
-  sul binario da 45 minuti inclusi.
+- Il branch contiene tre commit: pipeline schema 3 (fasce per senso), UI con binario doppio, **cut-over**
+  (`deploy.yml` lancia `pytest` + `python -m pipeline` e scrive `public/traffic_data.json`;
+  `shadow-v2.yml` e `public/traffic_data_v2.json` rimossi). Dettagli in §5. **Da rivedere e unire a `main`.**
+- **Subito dopo il merge:** avviare a mano *Actions → Scheduled Traffic Update & Pages Deploy → Run
+  workflow* (o aspettare il dispatch di cron-job.org). Fino a quel giro il sito legge l'ultimo file v1, che
+  non ha fasce orarie: i binari restano **grigi** ("fasce orarie non disponibili"), non verdi.
+  Verificare poi che la run sia verde e che `traffic_data.json` abbia `schema_version: 3`.
+- Decisioni dell'owner (2026-11-30/12-01): il binario misura il **corridoio** (traforo + arterie A32/A43,
+  A40/A5); rosso = nessun transito 40-44t, giallo ocra = passa, ocra tratteggiato = deviazione da verificare;
+  svincoli solo testo; stop tecnici sul binario da 45 minuti inclusi; layout fisso (sinistra IT→FR ↑,
+  destra FR→IT ↓). Cut-over: un solo merge insieme al binario doppio; test o pipeline falliti = niente dati
+  nuovi, il sito resta sull'ultimo dato buono; due cron GitHub come paracadute (tolti i recovery);
+  Python 3.14 in CI; v1 spenta in due tempi.
+- **Prossimo (dopo qualche giorno di v2 in produzione):** commit separato che rimuove `fetch_traffic.py`,
+  `check_freshness.py`, `fetch_traffic_whitelist.py`, `compare_runs.py`, `auto_runner.py`,
+  `traffic_data_whitelist.json`, `pipeline/compare.py` (+ test) e la riga `VITE_DATA_FILE` dei
+  `.env.local` locali. Decisione separata: `google-genai` 3.x.
 - Aperto: le ordinanze di blocco PL nelle aree di stoccaggio (prefetture, es. caso Orelle) non sono coperte
   dalle fonti in whitelist; aggiungere una fonte è ASK FIRST.
-- Prossimo: cut-over (fase 4), così il deploy usa lo snapshot v2 del giro corrente.
 
 ### State on 2026-11-29, end of day
 
@@ -84,12 +94,12 @@
 - [x] **Phase 2** — ingestion, structured Gemini extraction, atomic publishing + history (`ingest.py`,
   `extract.py`, `publish.py`, `__main__.py`); secrets outside the repo.
 - [x] **Phase 3** — shadow workflow in CI + automatic v1/v2 comparison (`compare.py`, `shadow-v2.yml`).
-- [ ] **Phase 4 — cut-over (ASK FIRST).** After some days of shadow data, the owner decides whether v2
+- [~] **Phase 4 — cut-over (ASK FIRST).** *Approvato e fatto sul branch `feat/binari-per-senso` (2026-12-01); rimozione file v1 ancora da fare.* After some days of shadow data, the owner decides whether v2
   becomes production. Then: `deploy.yml` runs `python -m pipeline` writing `public/traffic_data.json`;
   remove `fetch_traffic.py`, `check_freshness.py`, `fetch_traffic_whitelist.py`, `compare_runs.py`,
   `auto_runner.py`, root `traffic_data_whitelist.json`, `shadow-v2.yml`; remove or keep the four GitHub
   crons as fallback (they cause late extra runs); decide on `google-genai` 3.x (major upgrade, ASK FIRST).
-- [ ] **Phase 5 — UI reads v2 structured data.** Timeline from `segments` instead of regexes
+- [~] **Phase 5 — UI reads v2 structured data.** *Timeline da `segments` fatta (branch); link fonte da `events[].source` e marcatura "da verificare" nel testo ancora da fare.* Timeline from `segments` instead of regexes
   (`detectNightClosure`, `getDaySegments`, `parseMicroStops`), source link from `events[].source`,
   "da verificare" marking for `NON_INDICATA` detours. Italian strings, no redesign.
 - [ ] **Phase 6 — documentation reset.** Shorten this file (archive §5 entries older than the v2 work),
@@ -237,6 +247,26 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 ---
 
 ## 5. Last Session Notes
+
+### 2026-12-01 — Cut-over: pipeline v2 in produzione (branch `feat/binari-per-senso`)
+
+- **Changed:**
+  - `.github/workflows/deploy.yml` — al posto di `check_freshness.py` + `fetch_traffic.py` (Python 3.12):
+    Python 3.14, `pip install -r requirements-dev.txt`, `python -m pytest`, `python -m pipeline`
+    (`--min-interval 100` solo per i cron di GitHub); commit di `public/traffic_data.json` + `data/history`
+    anche se la pipeline fallisce (traccia nello storico), build e deploy solo se tutto è verde. Cron
+    ridotti a due (tolti i recovery); `data/**` in `paths-ignore`. Approvato dall'owner.
+  - `.github/workflows/shadow-v2.yml` — rimosso (la v2 non è più in ombra).
+  - `public/traffic_data_v2.json` — rimosso (non più scritto né letto).
+  - `pipeline/__main__.py` — output predefinito `public/traffic_data.json`.
+  - `src/App.jsx` — legge di nuovo `traffic_data.json`; binario grigio se il giorno non ha `segments`
+    (snapshot v1) invece di un falso verde; messaggio "nessun dato" indica `python -m pipeline`.
+  - `AGENTS.md`, `README.md`, `PROGRESS.md` — architettura e comandi riallineati alla v2 in produzione.
+- **Verified:** `python -m pytest` → 86 passed; `npm run lint` → exit 0, nessun problema;
+  `npm run build` → exit 0, 1921 moduli. Il workflow non è eseguibile in locale: la prima verifica reale è
+  la run dopo il merge.
+- **Debt touched:** roadmap fase 4 (cut-over; rimozione file v1 rinviata).
+- **Blocked / needs decision:** merge su `main` (owner); rimozione dei file v1 dopo qualche giorno.
 
 ### 2026-11-30 (sera) — Binari per senso di marcia (branch `feat/binari-per-senso`)
 

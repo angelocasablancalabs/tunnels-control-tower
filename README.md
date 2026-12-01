@@ -4,7 +4,7 @@ A logistics control-tower dashboard for heavy-goods transport across the **Weste
 
 It answers one operational question for a refrigerated 5-axle semi-trailer: **when is each tunnel corridor closed over the next 10 days, and when is the next blocking window?** Traffic status is researched from official motorway and tunnel operators, normalised into a day-by-day JSON contract, and rendered as a 10-day rolling board with a 24-hour closure timeline per corridor.
 
-> **Status (2026-11-29):** the dashboard in production still runs on the **v1 data pipeline** (`fetch_traffic.py`). A rewritten **backend v2** (`pipeline/`, structured events extracted from official sources only) is merged on `main` and runs in **shadow mode** in CI next to v1, without affecting what users see. See [`PROGRESS.md`](./PROGRESS.md) §0 for where the work stands and what comes next.
+> **Status (2026-12-01):** the dashboard runs on the **backend v2** (`pipeline/`, structured events extracted from official sources only, dispatch rules in code), which replaced the v1 pipeline (`fetch_traffic.py`) at the cut-over. Each corridor shows two timeline rails, one per travel direction. See [`PROGRESS.md`](./PROGRESS.md) §0 for where the work stands and what comes next.
 
 ## Key Features
 
@@ -46,23 +46,31 @@ There is **no server, no database and no authentication**. The application is a 
 ## Architecture
 
 ```
-PRODUCTION (v1)                                   SHADOW (v2, not shown to users)
-fetch_traffic.py                                  python -m pipeline   (pipeline/)
-  │ Gemini 3.8 Flash + Google Search grounding      1 ingest   8 whitelisted official sources (HTML, PDF, image)
-  │ (model writes the day-by-day prose itself)      2 extract  Gemini 3.8 Flash, Interactions API, JSON schema:
-  ▼                                                            facts only + source URL + verbatim quote
-public/traffic_data.json                            3 validate Pydantic, event by event (models.py)
-  │ fetch('./traffic_data.json')                    4 derive   dispatch rule in code -> 10 days (derive.py)
-  ▼                                                 5 publish  atomic write + per-run history
-src/App.jsx  (dashboard: filters, timeline,         ▼
-              desktop table + mobile cards)       public/traffic_data_v2.json + data/history/ + data/compare/
+PRODUCTION (v2, since 2026-12-01)  ->  .github/workflows/deploy.yml
+python -m pipeline   (pipeline/)
+  1 ingest   8 whitelisted official sources (HTML, PDF, image)
+  2 extract  Gemini 3.8 Flash, Interactions API, JSON schema:
+             facts only + source URL + verbatim quote
+  3 validate Pydantic, event by event (models.py)
+  4 derive   dispatch rule in code -> 10 days, per-direction segments (derive.py)
+  5 publish  atomic write + per-run history
+  ▼
+public/traffic_data.json (schema 3) + data/history/
+  │ fetch('./traffic_data.json')
+  ▼
+src/App.jsx  (dashboard: filters, two timeline rails per corridor (IT→FR, FR→IT),
+              desktop table + mobile cards)
 ```
 
-- **v1** is what the dashboard reads today. Its JSON is free text written by the model; the UI rebuilds
-  time windows from that prose with regexes (`detectNightClosure`, `getDaySegments`).
-- **v2** keeps the same v1 fields (`status`, `title`, `details`, `micro_stops`) so the current UI can read it
-  unchanged, and adds structured data (`events`, per-day `segments` in minutes, `event_ids`) that will let the
-  UI drop the regexes (roadmap phase 5).
+- **v1** (`fetch_traffic.py`, Gemini + Google Search writing free text) produced the data until the
+  cut-over of 2026-12-01. It no longer runs; its files are kept until a separate removal commit.
+- **v2** keeps the v1 text fields (`status`, `title`, `details`, `micro_stops`) for the text boxes and adds
+  structured data (`events`, `event_ids`, per-day `segments` in minutes **per travel direction**). The UI
+  draws the timeline rails from `segments` only: no time window is inferred from prose any more.
+- **Timeline rails:** one rail per direction (left IT→FR, right FR→IT), fixed layout. Red = no transit for
+  40-44 t trucks; ochre = restriction, the truck gets through; hatched ochre = detour not stated by the
+  source (to verify); yellow = technical stop of 45 minutes or more (shorter stops: text only). Interchange
+  closures stay in the text only. The rail covers the whole corridor (tunnel + A32/A43, A40/A5).
 - **Dispatch rule (v2, single place: `classify_impact` in `pipeline/models.py`):** `BLOCCO_TOTALE` only for a
   closure whose detour is explicitly forbidden to 40-44 t trucks or does not exist (tunnel closures).
   Detours not qualified for trucks (`NON_INDICATA`), interchange-only closures (`CHIUSURA_SVINCOLO`),
@@ -99,11 +107,13 @@ the same path works in dev and on GitHub Pages.
 }
 ```
 
-`public/traffic_data_v2.json` is a **superset** of the v1 contract (`schema_version: 2`): it adds
+Since the cut-over `public/traffic_data.json` is written by pipeline v2 and is a **superset** of the v1
+contract above (`schema_version: 3`): it adds
 `generated_at`, `window_start`, `window_days`, a top-level `events` list (corridor, location, direction,
 kind, `start`/`end` in Europe/Rome, truck-detour status, detour road, delay, source URL + quote, computed
 `impact` and `id`) and, per day and corridor, `event_ids` and `segments` (`start_min`/`end_min` from
-midnight, type `closed` | `restricted` | `micro`). The authoritative definition is `pipeline/models.py`.
+midnight, `direction` `IT_FR` | `FR_IT`, type `closed` | `restricted` | `unverified` | `micro`). The
+authoritative definition is `pipeline/models.py`.
 
 ## Prerequisites
 
@@ -159,13 +169,12 @@ local `.env`; empty values never mask a value defined later. The legacy v1 scrip
 ### Pipeline v2 (`python -m pipeline`)
 
 ```bash
-python -m pytest                          # 82 offline tests (network and Gemini are mocked)
+python -m pytest                          # 86 offline tests (network and Gemini are mocked)
 python -m pipeline --dry-run              # ingest the 8 sources only: no API call, no file written
-python -m pipeline                        # full run (~3-4 min): writes public/traffic_data_v2.json
+python -m pipeline                        # full run (~3-4 min): writes public/traffic_data.json
                                           #   and data/history/YYYY-MM-DD/HHMM.json
-python -m pipeline --min-interval 100     # skip if the v2 snapshot is younger than 100 minutes (CI gate)
+python -m pipeline --min-interval 100     # skip if the snapshot is younger than 100 minutes (CI gate)
 python -m pipeline --from-raw FILE        # rebuild the snapshot from a saved model response, no API call
-python -m pipeline.compare                # v1 vs v2 status per day/corridor -> data/compare/...
 ```
 
 Exit code `0` = published; `1` = not published (a corridor with no reachable source, extraction failure,
@@ -177,9 +186,9 @@ planning PDFs, ATMB A40/RN205 calendar, SAV A5 page, and RAV's worksite plan, wh
 
 ### Legacy v1 scripts (production until the v2 cut-over)
 
-`fetch_traffic.py` still produces `public/traffic_data.json` in CI. The local A/B tools from October
-(`fetch_traffic_whitelist.py`, `compare_runs.py`, `auto_runner.py`) are superseded by pipeline v2 and the
-shadow workflow; they are scheduled for removal in roadmap phase 4 and documented below only for reference.
+`fetch_traffic.py` no longer runs in CI since the cut-over of 2026-12-01. It and the local A/B tools from
+October (`fetch_traffic_whitelist.py`, `compare_runs.py`, `auto_runner.py`) are superseded by pipeline v2;
+they will be removed in a separate commit and are documented below only for reference.
 
 `fetch_traffic_whitelist.py` is a parallel, experimental pipeline that produces the **same JSON
 contract** without Google Search grounding. It downloads the official sources in a fixed whitelist
@@ -237,10 +246,9 @@ itself is unchanged: there is no in-app toggle, by design.
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run ESLint across the repository |
-| `python -m pytest` | Run the pipeline v2 test suite (82 tests) |
-| `python -m pipeline` | Pipeline v2: regenerate `public/traffic_data_v2.json` + history (see flags above) |
-| `python -m pipeline.compare` | Compare v1 and v2 snapshots, save to `data/compare/` |
-| `python fetch_traffic.py` | **v1 (production):** regenerate `public/traffic_data.json` |
+| `python -m pytest` | Run the pipeline v2 test suite (86 tests) |
+| `python -m pipeline` | Pipeline v2 (production): regenerate `public/traffic_data.json` + history (see flags above) |
+| `python fetch_traffic.py` | *Retired v1* (not run since 2026-12-01; removal pending) |
 | `python fetch_traffic_whitelist.py` | *Legacy A/B:* regenerate `public/traffic_data_whitelist.json` |
 | `python compare_runs.py` | *Legacy A/B:* diff between the grounding and whitelist snapshots |
 | `python auto_runner.py` | *Legacy A/B:* loop fetch + compare locally, log to `logs/shadow_test.log` |
@@ -277,19 +285,20 @@ body: {"ref":"main"}
 - The token is stored **only** in that cron-job.org job, never in the repository. When it expires, the
   dispatch fails with 401: create a new token with the same scope and paste it into the job's
   `Authorization` header.
-- The four GitHub crons in `deploy.yml` stay as a fallback until the v2 cut-over. When they fire late
-  they can cause one extra refresh per day.
+- Since the cut-over `deploy.yml` keeps two GitHub crons (08:15 and 15:15 UTC) as a fallback. They often
+  fire hours late; `python -m pipeline --min-interval 100` skips the Gemini call when the data is younger
+  than 100 minutes, otherwise a late cron costs one extra refresh.
 - First automatic run: 2026-11-30 10:15. The cron-job.org "test run" button was disabled in the
   embedded browser, so the first real dispatch is the one to verify (see `PROGRESS.md` §0).
 
-### Shadow workflow (v2)
+### Data refresh in CI (pipeline v2)
 
-[`.github/workflows/shadow-v2.yml`](./.github/workflows/shadow-v2.yml) runs right after every data-refresh
-run of `deploy.yml` (`workflow_run`, only when the triggering run came from `schedule` or
-`workflow_dispatch`), plus manual dispatch. It runs `pytest`, `python -m pipeline --min-interval 100`
-and `python -m pipeline.compare`, writes the v1/v2 diff table into the job summary, and commits
-`public/traffic_data_v2.json` and `data/` with `[skip ci]` (no deploy is triggered). With the shadow
-active, every refresh costs two Gemini calls (v1 + v2).
+On `schedule` and `workflow_dispatch`, [`deploy.yml`](./.github/workflows/deploy.yml) runs `pytest`, then
+`python -m pipeline` (scheduled runs with `--min-interval 100`), commits `public/traffic_data.json` and
+`data/history/` with `[skip ci]`, then builds and deploys Pages with the data just written. If the tests or
+the pipeline fail, the run stops and the site keeps the last good data; the history record of a rejected
+run is still committed. A plain `git push` only rebuilds the site (no Gemini call). The former shadow
+workflow (`shadow-v2.yml`) was removed at the cut-over; `data/compare/` is kept as an archive.
 
 ### One-off setup (GitHub UI)
 
