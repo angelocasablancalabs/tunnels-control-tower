@@ -80,7 +80,7 @@ const SEGMENT_STYLES = {
   restricted: { layer: 1, className: 'bg-ocra-300', title: 'Restrizione: il 40-44t passa' },
   unverified: { layer: 1, className: 'bg-ocra-300 rail-hatch', title: 'Deviazione da verificare per i 40-44t' },
   closed: { layer: 2, className: 'bg-rose-300', title: 'Blocco: nessun transito per i 40-44t' },
-  micro: { layer: 3, className: 'bg-yellow-300 border-y border-amber-600', title: 'Stop tecnico' },
+  micro: { layer: 3, className: 'bg-yellow-300', title: 'Stop tecnico' },
 };
 
 const MINUTES_PER_DAY = 1440;
@@ -119,6 +119,8 @@ const CorridorContent = ({ corridor, corridorKey }) => {
   const isBlock = corridor.status === 'BLOCCO_TOTALE';
   const title = (corridor.title || '').trim();
   const details = (corridor.details || '').trim();
+  // La pipeline v2 unisce gli eventi del giorno con " · ": una riga per evento.
+  const detailLines = details.split(' · ').map((line) => line.trim()).filter(Boolean);
   const microStops = (corridor.micro_stops || '').trim();
   const source = getCorridorOfficialSource(corridorKey, corridor);
 
@@ -130,8 +132,12 @@ const CorridorContent = ({ corridor, corridorKey }) => {
         {title && (
           <p className="font-normal text-slate-700 leading-relaxed text-xs">{title}</p>
         )}
-        {details && (
-          <p className="font-normal text-slate-700 leading-relaxed text-xs">{details}</p>
+        {detailLines.length > 0 && (
+          <div className="mt-1 space-y-1">
+            {detailLines.map((line, idx) => (
+              <p key={idx} className="font-normal text-slate-700 leading-relaxed text-xs">{line}</p>
+            ))}
+          </div>
         )}
         {microStops && (
           <div className="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded inline-block mt-1">
@@ -158,11 +164,18 @@ const CorridorContent = ({ corridor, corridorKey }) => {
 
   return (
     <>
-      <div className="flex flex-col md:flex-row md:items-center items-start gap-1 md:gap-2 mb-1.5">
+      {/* Badge sempre sopra il titolo: il titolo usa tutta la larghezza della cella */}
+      <div className="flex flex-col items-start gap-1.5 mb-1.5">
         <StatusBadge status={corridor.status} />
-        {title && <span className="font-bold text-slate-900 leading-snug">{title}</span>}
+        {title && <span className="font-bold text-slate-900 leading-snug text-sm md:text-xs">{title}</span>}
       </div>
-      {details && <p className="text-slate-600 leading-relaxed mb-1">{details}</p>}
+      {detailLines.length > 0 && (
+        <div className="space-y-1 mb-1">
+          {detailLines.map((line, idx) => (
+            <p key={idx} className="text-slate-600 leading-relaxed text-xs">{line}</p>
+          ))}
+        </div>
+      )}
       {microStops && (
         <div className="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded inline-block mt-0.5">
           ⏱️ {microStops}
@@ -186,6 +199,36 @@ const CorridorContent = ({ corridor, corridorKey }) => {
   );
 };
 
+// Etichette dei due binari, una sola volta nell'intestazione fissa (desktop): così il
+// binario resta continuo da un giorno all'altro. Larghezza uguale al binario (w-16).
+const RailDirectionLabels = () => (
+  <div className="flex w-16 shrink-0 self-stretch border-r border-slate-700 normal-case tracking-tight">
+    {RAIL_DIRECTIONS.map(({ key, arrow, label, name }) => (
+      <div
+        key={key}
+        className="flex-1 flex flex-col items-center justify-center leading-none gap-0.5"
+        title={`Binario direzione ${name}`}
+      >
+        <span className="text-sm font-extrabold text-white">{arrow}</span>
+        <span className="text-[9px] font-bold text-slate-300">{label}</span>
+      </div>
+    ))}
+  </div>
+);
+
+// Altezza reale dell'intestazione fissa (sugli schermi stretti va a capo): la riga di
+// intestazione della tabella si ferma subito sotto (--header-h) invece di finirci nascosta.
+// Callback ref di React 19: la funzione restituita viene chiamata allo smontaggio.
+const trackHeaderHeight = (node) => {
+  if (!node) return undefined;
+  const root = document.documentElement;
+  const update = () => root.style.setProperty('--header-h', `${node.offsetHeight}px`);
+  update();
+  const observer = new ResizeObserver(update);
+  observer.observe(node);
+  return () => observer.disconnect();
+};
+
 // COMPONENTE: Binario orario doppio, un nastro per senso di marcia. Layout fisso
 // (cambiano solo i colori): a sinistra IT→FR (↑), a destra FR→IT (↓); 00h in alto.
 const TimelineRibbon = ({ day, corridorKey }) => {
@@ -196,20 +239,6 @@ const TimelineRibbon = ({ day, corridorKey }) => {
 
   return (
     <div className="flex flex-col w-14 sm:w-16 self-stretch border-r border-slate-200 shrink-0 select-none">
-      {/* Intestazione: freccia + sigla del senso di marcia */}
-      <div className="flex divide-x divide-slate-200 bg-white border-b border-slate-200">
-        {RAIL_DIRECTIONS.map(({ key, arrow, label, name }) => (
-          <div
-            key={key}
-            className="flex-1 flex flex-col items-center py-0.5 leading-none"
-            title={`Direzione ${name}`}
-          >
-            <span className="text-sm font-extrabold text-slate-700">{arrow}</span>
-            <span className="text-[8px] font-bold text-slate-600 tracking-tight">{label}</span>
-          </div>
-        ))}
-      </div>
-
       <div className="relative flex-1 flex gap-px bg-white">
         {RAIL_DIRECTIONS.map(({ key, name }) => (
           <div
@@ -335,7 +364,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-800 font-sans pb-16">
       {/* HEADER */}
-      <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+      <header ref={trackHeaderHeight} className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-blue-600/90 rounded-lg text-white shadow flex items-center justify-center">
@@ -372,6 +401,12 @@ export default function App() {
             <span className="text-slate-300">Aggiornato:</span>
             <span className="font-bold text-white">{data.last_updated}</span>
           </div>
+        </div>
+        {/* Legenda dei binari su mobile: una volta sola, ferma in alto (le card sono separate) */}
+        <div className="md:hidden border-t border-slate-800 px-4 py-1.5 flex items-center gap-3 text-[11px] text-slate-300">
+          <span className="font-semibold text-slate-400">Binari:</span>
+          <span>sinistra <span className="font-bold text-white">↑ IT→FR</span></span>
+          <span>destra <span className="font-bold text-white">↓ FR→IT</span></span>
         </div>
       </header>
 
@@ -428,10 +463,12 @@ export default function App() {
           <table className="w-full text-left border-collapse table-fixed">
             <thead>
               <tr className="bg-slate-900 text-white text-xs uppercase tracking-wider font-bold border-b border-slate-300">
-                <th className="sticky top-[72px] z-20 bg-slate-900 shadow-sm py-3 px-4 w-44 rounded-tl-xl border-b border-slate-300">Data</th>
+                <th className="sticky top-(--header-h) z-20 bg-slate-900 shadow-sm py-3 px-4 w-44 rounded-tl-xl border-b border-slate-300">Data</th>
                 {(filterAxis === 'ALL' || filterAxis === 'FREJUS') && (
-                  <th className={`sticky top-[72px] z-20 bg-slate-900 shadow-sm py-3 px-4 border-l border-slate-700 border-b border-slate-300 ${filterAxis === 'ALL' ? 'w-[calc((100%-11rem)/2)]' : ''} ${filterAxis === 'FREJUS' ? 'rounded-tr-xl' : ''}`}>
-                    <div className="flex items-center gap-2.5">
+                  <th className={`sticky top-(--header-h) z-20 bg-slate-900 shadow-sm p-0 border-l border-slate-700 border-b border-slate-300 ${filterAxis === 'ALL' ? 'w-[calc((100%-11rem)/2)]' : ''} ${filterAxis === 'FREJUS' ? 'rounded-tr-xl' : ''}`}>
+                    <div className="flex items-stretch">
+                    <RailDirectionLabels />
+                    <div className="flex items-center gap-2.5 py-3 px-4">
                       <div className="w-14 h-7.5 bg-white p-1 rounded-md shadow-xs shrink-0 flex items-center justify-center">
                         <img
                           src="./logos/sftrf.png"
@@ -443,11 +480,14 @@ export default function App() {
                         Asse Fréjus (A43 &bull; T4 &bull; A32)
                       </span>
                     </div>
+                    </div>
                   </th>
                 )}
                 {(filterAxis === 'ALL' || filterAxis === 'MONTE_BIANCO') && (
-                  <th className={`sticky top-[72px] z-20 bg-slate-900 shadow-sm py-3 px-4 border-l-2 border-slate-700 border-b border-slate-300 rounded-tr-xl ${filterAxis === 'ALL' ? 'w-[calc((100%-11rem)/2)]' : ''}`}>
-                    <div className="flex items-center gap-2.5">
+                  <th className={`sticky top-(--header-h) z-20 bg-slate-900 shadow-sm p-0 border-l-2 border-slate-700 border-b border-slate-300 rounded-tr-xl ${filterAxis === 'ALL' ? 'w-[calc((100%-11rem)/2)]' : ''}`}>
+                    <div className="flex items-stretch">
+                    <RailDirectionLabels />
+                    <div className="flex items-center gap-2.5 py-3 px-4">
                       <div className="w-14 h-7.5 bg-white p-1 rounded-md shadow-xs shrink-0 flex items-center justify-center">
                         <img
                           src="./logos/tmb.png"
@@ -458,6 +498,7 @@ export default function App() {
                       <span className="text-white text-xs uppercase tracking-wider font-bold">
                         Asse Monte Bianco (A40 &bull; TMB &bull; A5)
                       </span>
+                    </div>
                     </div>
                   </th>
                 )}

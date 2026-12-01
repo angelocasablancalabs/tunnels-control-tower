@@ -6,6 +6,11 @@
   --color-ocra-300: #dcb04e;
 }
 
+/* Altezza dell'intestazione fissa: aggiornata da App.jsx (trackHeaderHeight). */
+:root {
+  --header-h: 72px;
+}
+
 /* Binario: tratteggio sopra l'ocra = deviazione da verificare. */
 .rail-hatch {
   background-image: repeating-linear-gradient(

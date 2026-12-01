@@ -10,8 +10,8 @@ Regole di business (unico punto in cui sono definite):
   dopo, ma colora comunque le sue prime ore nella timeline: stesso comportamento
   della UI v1 con il "prevDay".
 - Timeline (segments): una fascia per senso di marcia (IT_FR, FR_IT); un evento in
-  entrambe le direzioni colora entrambi i binari. Svincoli chiusi e stop tecnici
-  sotto i 45 minuti restano solo nel testo.
+  entrambe le direzioni colora entrambi i binari. Svincoli chiusi, cantieri e stop
+  tecnici sotto i 45 minuti restano solo nel testo.
 - Titoli, durate e orari sono formattati qui, non dal modello linguistico.
 """
 
@@ -175,12 +175,14 @@ def _segment_type(event: Event) -> str | None:
     """Colore dell'evento sul binario; None = solo nel testo, binario invariato.
 
     - svincolo chiuso: il transito sul corridoio prosegue -> solo testo;
+    - cantiere (riduzione di corsia, scambio di carreggiata): il 40-44t passa quasi
+      senza impatto -> solo testo (owner, 2026-12-01; da rivalutare per cantieri con code);
     - stop tecnico sotto i 45 minuti -> solo testo;
     - deviazione non indicata dalla fonte -> 'unverified' (da verificare).
     """
     if event.impact is Impact.BLOCCO_TOTALE:
         return "closed"
-    if event.kind is Kind.CHIUSURA_SVINCOLO:
+    if event.kind in (Kind.CHIUSURA_SVINCOLO, Kind.CANTIERE):
         return None
     if event.kind is Kind.MICRO_STOP:
         return "micro" if event.end - event.start >= MICRO_STOP_MIN_ON_TIMELINE else None
