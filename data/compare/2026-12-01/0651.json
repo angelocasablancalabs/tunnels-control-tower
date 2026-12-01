@@ -1,0 +1,189 @@
+{
+  "v1_last_updated": "2026-12-01 06:47",
+  "v2_last_updated": "2026-12-01 06:51",
+  "v2_generated_at": "2026-12-01T06:51:20.499988+01:00",
+  "cells": 20,
+  "matches": 14,
+  "rows": [
+    {
+      "date": "2026-12-01",
+      "corridor": "frejus",
+      "v1_status": "BLOCCO_TOTALE",
+      "v2_status": "BLOCCO_TOTALE",
+      "match": true,
+      "v1_title": "Blocco Totale Notturno Traforo T4 23:00-06:00 (durata: 7 ore) | Chiusura A32 Oulx-Susa Est 22:30-05:30 con deviazione SS24 aperta ai PL (+30/45 min)",
+      "v2_title": "Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)"
+    },
+    {
+      "date": "2026-12-01",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Transito TMB Regolare | Chiusura notturna A5 Aosta Ovest-Raccordo SS26dir 22:00-05:30 con deviazione SS26 aperta ai PL (+20/30 min) | Cantiere RN205 Égratz (50 km/h, +10/15 min)",
+      "v2_title": "Cantiere con scambio di carreggiata su A5 Aosta - Monte Bianco per distacco roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-02",
+      "corridor": "frejus",
+      "v1_status": "BLOCCO_TOTALE",
+      "v2_status": "BLOCCO_TOTALE",
+      "match": true,
+      "v1_title": "Blocco Totale Notturno Traforo T4 23:00-06:00 (durata: 7 ore) | Chiusura notturna svincolo A32 Avigliana Ovest 22:30-06:00 con deviazione SS24/SS25 (+15/20 min)",
+      "v2_title": "Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)"
+    },
+    {
+      "date": "2026-12-02",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Transito TMB Regolare | Chiusura notturna A5 Aosta Ovest-Raccordo SS26dir 22:00-05:30 con deviazione SS26 aperta ai PL (+20/30 min) | Cantiere RN205 Égratz (50 km/h, +10/15 min)",
+      "v2_title": "Cantiere con scambio di carreggiata su A5 Aosta - Monte Bianco per distacco roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-03",
+      "corridor": "frejus",
+      "v1_status": "BLOCCO_TOTALE",
+      "v2_status": "BLOCCO_TOTALE",
+      "match": true,
+      "v1_title": "Blocco Totale Notturno Traforo T4 23:00-06:00 (durata: 7 ore) | Chiusura notturna svincolo A32 Avigliana Ovest 22:30-06:00 con deviazione SS24/SS25 (+15/20 min)",
+      "v2_title": "Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)"
+    },
+    {
+      "date": "2026-12-03",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Transito TMB Regolare | Chiusura notturna A5 Aosta Ovest-Raccordo SS26dir 22:00-05:30 con deviazione SS26 aperta ai PL (+20/30 min) | Cantiere RN205 Égratz (50 km/h, +10/15 min)",
+      "v2_title": "Cantiere con scambio di carreggiata su A5 Aosta - Monte Bianco per distacco roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-04",
+      "corridor": "frejus",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Chiusura notturna A32 Susa-Oulx Ovest 22:30-05:30 con deviazione SS24/SS335 aperta ai PL (+40/50 min) | Micro-stop T4 22:30-23:15 (durata: 45 min)",
+      "v2_title": "Chiusura notturna tratta Susa - Oulx ovest su A32 in direzione Bardonecchia 22:00-06:00 (durata: 8 ore)"
+    },
+    {
+      "date": "2026-12-04",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Transito TMB Regolare | Rallentamenti RN205 Rampa Égratz per corsia a doppio senso (50 km/h, +10/15 min)",
+      "v2_title": "Cantiere con scambio di carreggiata su A5 Aosta - Monte Bianco per distacco roccioso dal 21/11 15:00 al 04/12 12:00 (durata: 12 giorni e 21 ore)"
+    },
+    {
+      "date": "2026-12-05",
+      "corridor": "frejus",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Chiusura notturna A32 Susa-Oulx Ovest 22:00-06:00 con deviazione SS24/SS335 aperta ai PL (+40/50 min) | Micro-stop T4 04:30-05:15 (durata: 45 min)",
+      "v2_title": "Fermo tecnico al Traforo del Fréjus per operazioni di balisage in direzione Italia 04:30-05:15 (durata: 45 min)"
+    },
+    {
+      "date": "2026-12-05",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "REGOLARE",
+      "match": false,
+      "v1_title": "Transito TMB Regolare | Cantiere RN205 Viadotto Égratz a doppio senso (50 km/h, +10/15 min)",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-06",
+      "corridor": "frejus",
+      "v1_status": "REGOLARE",
+      "v2_status": "REGOLARE",
+      "match": true,
+      "v1_title": "Transito Regolare Asse Fréjus A32 / T4 / A43",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-06",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "REGOLARE",
+      "match": false,
+      "v1_title": "Transito TMB Regolare | Cantiere RN205 Viadotto Égratz a doppio senso (50 km/h, +10/15 min)",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-07",
+      "corridor": "frejus",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Transito T4 con Micro-stop Tecnico Notturno 22:30-23:15 (durata: 45 min)",
+      "v2_title": "Fermo tecnico al Traforo del Fréjus per operazioni di balisage in direzione Italia 22:30-23:15 (durata: 45 min)"
+    },
+    {
+      "date": "2026-12-07",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "REGOLARE",
+      "match": false,
+      "v1_title": "Transito TMB Regolare | Cantiere RN205 Viadotto Égratz a doppio senso (50 km/h, +10/15 min)",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-08",
+      "corridor": "frejus",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Transito T4 con Micro-stop Tecnici 04:30-05:15 e 22:30-23:15 (durata: 45 min ciascuno)",
+      "v2_title": "Fermo tecnico al Traforo del Fréjus per operazioni di balisage in direzione Italia 04:30-05:15 (durata: 45 min)"
+    },
+    {
+      "date": "2026-12-08",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "REGOLARE",
+      "match": false,
+      "v1_title": "Transito TMB Regolare | Cantiere RN205 Viadotto Égratz a doppio senso (50 km/h, +10/15 min)",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-09",
+      "corridor": "frejus",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "RESTRIZIONE",
+      "match": true,
+      "v1_title": "Transito T4 con Micro-stop Tecnici 04:30-05:15 e 22:30-23:15 (durata: 45 min ciascuno)",
+      "v2_title": "Fermo tecnico al Traforo del Fréjus per operazioni di balisage in direzione Italia 04:30-05:15 (durata: 45 min)"
+    },
+    {
+      "date": "2026-12-09",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "REGOLARE",
+      "match": false,
+      "v1_title": "Transito TMB Regolare | Lavori notturni A40 Bonneville 21:00-05:00 con deviazione aperta ai PL (+15/20 min) | RN205 Égratz (50 km/h, +10/15 min)",
+      "v2_title": "Transito Regolare"
+    },
+    {
+      "date": "2026-12-10",
+      "corridor": "frejus",
+      "v1_status": "BLOCCO_TOTALE",
+      "v2_status": "BLOCCO_TOTALE",
+      "match": true,
+      "v1_title": "Blocco Totale Notturno Traforo T4 23:00-06:00 (durata: 7 ore) | Micro-stop mattutino 04:30-05:15 (durata: 45 min)",
+      "v2_title": "Chiusura totale notturna del Traforo del Fréjus 23:00-06:00 (durata: 7 ore)"
+    },
+    {
+      "date": "2026-12-10",
+      "corridor": "monte_bianco",
+      "v1_status": "RESTRIZIONE",
+      "v2_status": "REGOLARE",
+      "match": false,
+      "v1_title": "Transito TMB Regolare | Itinerario alternativo consigliato per Blocco Notturno Fréjus | Cantiere RN205 Égratz (50 km/h, +10/15 min)",
+      "v2_title": "Transito Regolare"
+    }
+  ]
+}
