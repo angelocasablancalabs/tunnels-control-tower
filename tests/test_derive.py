@@ -14,8 +14,15 @@ from pipeline.models import Impact, Segment
 NOW = datetime(2026, 11, 29, 9, 15)  # domenica mattina, ora di Roma
 
 
-def seg(start_h, start_m, end_h, end_m, kind):
-    return Segment(start_min=start_h * 60 + start_m, end_min=end_h * 60 + end_m, type=kind)
+def seg(start_h, start_m, end_h, end_m, kind, direction):
+    return Segment(
+        direction=direction, start_min=start_h * 60 + start_m, end_min=end_h * 60 + end_m, type=kind
+    )
+
+
+def both(*specs):
+    """Fasce di un evento in entrambe le direzioni: stesso disegno sui due binari."""
+    return [seg(*spec, d) for d in ("FR_IT", "IT_FR") for spec in specs]
 
 
 # --- chiusura notturna: il caso più frequente ------------------------------
@@ -26,14 +33,14 @@ def test_night_closure_blocks_start_day_and_colours_next_morning(make_event):
 
     monday = build_corridor_day([night], date(2026, 11, 30))
     assert monday.status is Impact.BLOCCO_TOTALE
-    assert monday.segments == [seg(23, 0, 24, 0, "closed")]
+    assert monday.segments == both((23, 0, 24, 0, "closed"))
     assert monday.title == "Chiusura totale notturna Traforo T4 23:00-06:00 (durata: 7 ore)"
     assert monday.event_ids == [night.id]
 
     tuesday = build_corridor_day([night], date(2026, 12, 1))
     assert tuesday.status is Impact.REGOLARE  # la coda non cambia lo stato
     assert tuesday.title == "Transito Regolare"
-    assert tuesday.segments == [seg(0, 0, 6, 0, "closed")]
+    assert tuesday.segments == both((0, 0, 6, 0, "closed"))
 
 
 def test_repeated_nights_are_separate_events(make_event):
@@ -50,8 +57,8 @@ def test_repeated_nights_are_separate_events(make_event):
     for i in range(4):
         assert by_date[date(2026, 11, 30) + timedelta(days=i)].status is Impact.BLOCCO_TOTALE
     assert by_date[date(2026, 12, 4)].status is Impact.REGOLARE
-    assert by_date[date(2026, 12, 4)].segments == [seg(0, 0, 6, 0, "closed")]
-    assert by_date[date(2026, 12, 2)].segments == [seg(0, 0, 6, 0, "closed"), seg(23, 0, 24, 0, "closed")]
+    assert by_date[date(2026, 12, 4)].segments == both((0, 0, 6, 0, "closed"))
+    assert by_date[date(2026, 12, 2)].segments == both((0, 0, 6, 0, "closed"), (23, 0, 24, 0, "closed"))
 
 
 # --- restrizioni, micro-stop, precedenza -----------------------------------
@@ -70,7 +77,7 @@ def test_closure_with_open_detour_is_restriction_with_detour_details(make_event)
     )
     day = build_corridor_day([event], date(2026, 12, 2))
     assert day.status is Impact.RESTRIZIONE
-    assert day.segments == [seg(21, 0, 24, 0, "restricted")]
+    assert day.segments == both((21, 0, 24, 0, "restricted"))
     assert "RD 1006 aperta ai mezzi pesanti 40-44t (+45/60 min)" in day.details
     assert day.details.endswith("fonte SFTRF.")
 
@@ -92,7 +99,7 @@ def test_micro_stops_feed_legacy_field_and_timeline(make_event):
         "Stop tecnico 04:30-05:15 (direzione Francia → Italia); "
         "Stop tecnico 22:30-23:15 (direzione Francia → Italia)"
     )
-    assert day.segments == [seg(4, 30, 5, 15, "micro"), seg(22, 30, 23, 15, "micro")]
+    assert day.segments == [seg(4, 30, 5, 15, "micro", "FR_IT"), seg(22, 30, 23, 15, "micro", "FR_IT")]
 
 
 def test_block_wins_over_restriction_for_status_and_title(make_event):
@@ -115,7 +122,7 @@ def test_overlapping_segments_of_same_type_are_merged(make_event):
     a = make_event(start=datetime(2026, 11, 30, 21, 0), end=datetime(2026, 11, 30, 23, 30))
     b = make_event(location="A43 Charmaix", start=datetime(2026, 11, 30, 23, 0), end=datetime(2026, 12, 1, 6, 0))
     day = build_corridor_day([a, b], date(2026, 11, 30))
-    assert day.segments == [seg(21, 0, 24, 0, "closed")]
+    assert day.segments == both((21, 0, 24, 0, "closed"))
 
 
 # --- eventi di più giorni ---------------------------------------------------
@@ -154,7 +161,7 @@ def test_snapshot_window_today_and_filtering(make_event):
     assert snap.days[0].day_name == "Domenica"
     assert {e.id for e in snap.events} == {tail.id, make_event().id}  # duplicato rimosso
     assert snap.days[0].frejus.status is Impact.REGOLARE
-    assert snap.days[0].frejus.segments == [seg(0, 0, 6, 0, "closed")]
+    assert snap.days[0].frejus.segments == both((0, 0, 6, 0, "closed"))
 
 
 def test_quick_status(make_event):
@@ -167,7 +174,7 @@ def test_quick_status(make_event):
 
 def test_snapshot_json_keeps_v1_fields_read_by_the_ui(make_event):
     payload = build_snapshot([make_event()], NOW).model_dump(mode="json")
-    assert payload["schema_version"] == 2
+    assert payload["schema_version"] == 3
     assert {"last_updated", "quick_status", "days"} <= payload.keys()
     day = payload["days"][1]
     assert day["date"] == "2026-11-30"
@@ -229,7 +236,7 @@ def test_unknown_detour_is_restriction_to_verify(make_event):
     )
     day = build_corridor_day([event], date(2026, 11, 30))
     assert day.status is Impact.RESTRIZIONE
-    assert day.segments == [seg(21, 0, 24, 0, "restricted")]
+    assert day.segments == [seg(21, 0, 24, 0, "unverified", "FR_IT")]
     assert "praticabilità per i 40-44t da verificare" in day.details
     assert day.details.endswith("fonte ATMB.")
 
@@ -247,3 +254,60 @@ def test_interchange_closure_never_blocks(make_event):
     day = build_corridor_day([event], date(2026, 12, 2))
     assert day.status is Impact.RESTRIZIONE
     assert "chiuso solo lo svincolo: il transito sul corridoio prosegue" in day.details
+    assert day.segments == []  # il transito prosegue: binario invariato, solo testo
+
+
+# --- binari per senso di marcia ---------------------------------------------
+
+
+def test_one_way_closure_colours_only_its_rail(make_event):
+    event = make_event(
+        location="A32 tratta Susa - Oulx ovest",
+        direction="IT_FR",
+        start=datetime(2026, 12, 3, 22, 30),
+        end=datetime(2026, 12, 4, 5, 30),
+        description="Chiusura notturna A32 Susa - Oulx ovest",
+    )
+    assert build_corridor_day([event], date(2026, 12, 3)).segments == [seg(22, 30, 24, 0, "closed", "IT_FR")]
+    assert build_corridor_day([event], date(2026, 12, 4)).segments == [seg(0, 0, 5, 30, "closed", "IT_FR")]
+
+
+def test_rails_are_merged_independently(make_event):
+    tunnel = make_event(start=datetime(2026, 11, 30, 23, 0), end=datetime(2026, 12, 1, 6, 0))
+    artery = make_event(
+        location="A32 tratta Oulx - Susa est",
+        direction="FR_IT",
+        start=datetime(2026, 11, 30, 22, 0),
+        end=datetime(2026, 12, 1, 5, 0),
+        description="Chiusura notturna A32 Oulx - Susa est",
+    )
+    day = build_corridor_day([tunnel, artery], date(2026, 11, 30))
+    assert day.segments == [seg(22, 0, 24, 0, "closed", "FR_IT"), seg(23, 0, 24, 0, "closed", "IT_FR")]
+
+
+def test_micro_stop_under_45_minutes_stays_in_text_only(make_event):
+    short = make_event(
+        kind="MICRO_STOP",
+        direction="FR_IT",
+        start=datetime(2026, 11, 29, 4, 30),
+        end=datetime(2026, 11, 29, 5, 14),
+        description="Stop tecnico posa cantiere",
+    )
+    day = build_corridor_day([short], date(2026, 11, 29))
+    assert day.segments == []
+    assert day.micro_stops == "Stop tecnico 04:30-05:14 (direzione Francia → Italia)"
+
+
+def test_open_detour_and_works_are_restricted_not_unverified(make_event):
+    works = make_event(
+        corridor="monte_bianco",
+        location="A5 Aosta - Monte Bianco",
+        kind="CANTIERE",
+        hgv_detour="NON_APPLICABILE",
+        start=datetime(2026, 11, 30, 8, 0),
+        end=datetime(2026, 11, 30, 18, 0),
+        description="Cantiere con scambio di carreggiata",
+        source={"url": "https://www.ravspa.it/news", "quote": "Testo di prova per i test automatici."},
+    )
+    day = build_corridor_day([works], date(2026, 11, 30))
+    assert day.segments == both((8, 0, 18, 0, "restricted"))

@@ -68,107 +68,34 @@ const getCorridorOfficialSource = (corridorKey, corridorData) => {
   return null;
 };
 
-// Rilevatore intelligente di chiusure notturne (es. 21:00 - 06:00)
-const detectNightClosure = (corridorObj) => {
-  if (!corridorObj || corridorObj.status !== 'BLOCCO_TOTALE') return null;
-  const text = norm(`${corridorObj.title} ${corridorObj.details}`);
+// Binari per senso di marcia: le fasce arrivano già calcolate dalla pipeline v2
+// (segments in minuti dalla mezzanotte, una per senso). Nessuna inferenza dal testo.
+const RAIL_DIRECTIONS = [
+  { key: 'IT_FR', arrow: '↑', label: 'IT→FR', name: 'Italia → Francia' },
+  { key: 'FR_IT', arrow: '↓', label: 'FR→IT', name: 'Francia → Italia' },
+];
 
-  // Cerca pattern orari tipo "21:00-06:00", "22:00 - 06:00", "21.00-06.00"
-  const match = text.match(/(\d{1,2})[:.](\d{2})\s*-\s*(\d{1,2})[:.](\d{2})/);
-  if (match) {
-    const startH = parseInt(match[1], 10) + parseInt(match[2], 10) / 60;
-    const endH = parseInt(match[3], 10) + parseInt(match[4], 10) / 60;
-    // Se inizia la sera (>= 19:00) e finisce al mattino (<= 08:00)
-    if (startH >= 19 && endH <= 8) {
-      return { startH, endH };
-    }
-  }
-
-  // Fallback su parole chiave notturne
-  if (text.includes('notturn') || text.includes('nuit')) {
-    const startH = (text.includes('21:00') || text.includes('21h')) ? 21 : 22;
-    return { startH, endH: 6 };
-  }
-
-  return null;
+// layer: ordine di disegno (gialli sotto, rosso sopra, stop tecnici in cima).
+const SEGMENT_STYLES = {
+  restricted: { layer: 1, className: 'bg-ocra-300', title: 'Restrizione: il 40-44t passa' },
+  unverified: { layer: 1, className: 'bg-ocra-300 rail-hatch', title: 'Deviazione da verificare per i 40-44t' },
+  closed: { layer: 2, className: 'bg-rose-300', title: 'Blocco: nessun transito per i 40-44t' },
+  micro: { layer: 3, className: 'bg-yellow-300 border-y border-amber-600', title: 'Stop tecnico' },
 };
 
-// Calcolo deterministico delle fasce orarie 00-24
-const getDaySegments = (day, prevDay, corridorKey) => {
-  const cur = day[corridorKey] || {};
-  const prev = prevDay ? prevDay[corridorKey] : null;
+const MINUTES_PER_DAY = 1440;
 
-  const curText = norm(`${cur.title} ${cur.details}`);
-  const prevNight = detectNightClosure(prev);
-  const curNight = detectNightClosure(cur);
+const formatMinutes = (min) =>
+  `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 
-  // 1. Il mattino (00:00 - 06:00) è chiuso se:
-  // - La notte prima aveva una chiusura notturna
-  // - O il testo di oggi dice espressamente "chiuso fino alle 06:00" o "riapertura ore 06:00"
-  let morningClosedUntil = 0;
-  if (prevNight) {
-    morningClosedUntil = prevNight.endH;
-  } else if (curText.includes('fino alle 06:00') || curText.includes('riapertura ore 06:00') || curText.includes('riapertura dalle ore 06:00')) {
-    morningClosedUntil = 6;
-  }
-
-  // 2. Blocchi durante la giornata
-  let dayBlocks = [];
-  if (cur.status === 'BLOCCO_TOTALE') {
-    if (curNight) {
-      // Blocco serale che inizia oggi (es. dalle 21:00 o 22:00 a mezzanotte)
-      dayBlocks.push({ start: curNight.startH, end: 24 });
-    } else {
-      // Cerca blocchi diurni specifici (es. Charmaix 03:30 - 12:30)
-      const match = curText.match(/(\d{1,2})[:.](\d{2})\s*-\s*(\d{1,2})[:.](\d{2})/);
-      if (match) {
-        const startH = parseInt(match[1], 10) + parseInt(match[2], 10) / 60;
-        const endH = parseInt(match[3], 10) + parseInt(match[4], 10) / 60;
-        dayBlocks.push({ start: startH, end: endH });
-      } else if (!curText.includes('riapertura')) {
-        // Se è un blocco totale dell'intera giornata
-        dayBlocks.push({ start: morningClosedUntil, end: 24 });
-      }
-    }
-  }
-
-  // 3. Costruzione dei segmenti 00-24
-  let segments = [];
-  let currentHour = 0;
-
-  if (morningClosedUntil > 0) {
-    segments.push({ start: 0, end: morningClosedUntil, type: 'closed' });
-    currentHour = morningClosedUntil;
-  }
-
-  dayBlocks.forEach(b => {
-    if (b.start > currentHour) {
-      segments.push({ start: currentHour, end: b.start, type: 'open' });
-    }
-    segments.push({ start: b.start, end: b.end, type: 'closed' });
-    currentHour = Math.max(currentHour, b.end);
-  });
-
-  if (currentHour < 24) {
-    segments.push({ start: currentHour, end: 24, type: 'open' });
-  }
-
-  return segments;
-};
-
-// Estrae TUTTE le micro-chiusure da testo libero (es. "04:30 - 05:15", "22:30-23:15")
-const parseMicroStops = (rawText) => {
-  const found = [];
-  const re = /(\d{1,2})[:.](\d{2})\s*-\s*(\d{1,2})[:.](\d{2})/g;
-  let match;
-  while ((match = re.exec(rawText)) !== null) {
-    const startH = parseInt(match[1], 10) + parseInt(match[2], 10) / 60;
-    const endH = parseInt(match[3], 10) + parseInt(match[4], 10) / 60;
-    if (endH > startH) {
-      found.push({ startH, endH, label: match[0] });
-    }
-  }
-  return found;
+// Fasce di un binario. Difensivo sui dati generati: fasce senza direction (snapshot
+// precedenti allo schema 3) valgono per entrambi i binari; fasce malformate si scartano.
+const getRailSegments = (corridorData, direction) => {
+  const segments = Array.isArray(corridorData?.segments) ? corridorData.segments : [];
+  return segments
+    .filter((seg) => SEGMENT_STYLES[seg?.type] && (!seg.direction || seg.direction === direction))
+    .filter((seg) => Number.isFinite(seg.start_min) && Number.isFinite(seg.end_min) && seg.end_min > seg.start_min)
+    .sort((a, b) => SEGMENT_STYLES[a.type].layer - SEGMENT_STYLES[b.type].layer);
 };
 
 // Badge di stato: management by exception — si segnala solo il blocco totale.
@@ -259,60 +186,72 @@ const CorridorContent = ({ corridor, corridorKey }) => {
   );
 };
 
-// COMPONENTE: Nastro Orario Continuo (Timeline Ribbon)
-const TimelineRibbon = ({ day, prevDay, corridorKey }) => {
-  const corridorData = day[corridorKey];
-  const microStops = norm(corridorData?.micro_stops);
-  const microStopRanges = parseMicroStops(microStops);
-  const segments = getDaySegments(day, prevDay, corridorKey);
+// COMPONENTE: Binario orario doppio, un nastro per senso di marcia. Layout fisso
+// (cambiano solo i colori): a sinistra IT→FR (↑), a destra FR→IT (↓); 00h in alto.
+const TimelineRibbon = ({ day, corridorKey }) => {
+  const corridorData = day?.[corridorKey];
+  // Senza fasce orarie (snapshot non v2) il binario non può dire "aperto": resta grigio.
+  const hasTimeline = Array.isArray(corridorData?.segments);
+  const railBg = hasTimeline ? 'bg-emerald-200' : 'bg-slate-200';
 
   return (
-    <div className="relative w-11 sm:w-12 self-stretch border-r border-slate-200 bg-emerald-200 shrink-0 select-none overflow-hidden">
-      {/* Fasce orarie (Verde / Rosso) */}
-      {segments.map((seg, idx) => {
-        const topPct = (seg.start / 24) * 100;
-        const heightPct = ((seg.end - seg.start) / 24) * 100;
-        const bgColor = seg.type === 'closed' ? 'bg-rose-300' : 'bg-emerald-200';
-        return (
+    <div className="flex flex-col w-14 sm:w-16 self-stretch border-r border-slate-200 shrink-0 select-none">
+      {/* Intestazione: freccia + sigla del senso di marcia */}
+      <div className="flex divide-x divide-slate-200 bg-white border-b border-slate-200">
+        {RAIL_DIRECTIONS.map(({ key, arrow, label, name }) => (
           <div
-            key={idx}
-            className={`absolute w-full ${bgColor}`}
-            style={{ top: `${topPct}%`, height: `${heightPct}%` }}
-          />
-        );
-      })}
+            key={key}
+            className="flex-1 flex flex-col items-center py-0.5 leading-none"
+            title={`Direzione ${name}`}
+          >
+            <span className="text-sm font-extrabold text-slate-700">{arrow}</span>
+            <span className="text-[8px] font-bold text-slate-600 tracking-tight">{label}</span>
+          </div>
+        ))}
+      </div>
 
-      {/* Micro-chiusure tecniche: una barra per ogni fascia oraria rilevata */}
-      {microStopRanges.map((stop, idx) => {
-        const topPct = (stop.startH / 24) * 100;
-        const heightPct = Math.max(((stop.endH - stop.startH) / 24) * 100, 2.5);
-        return (
+      <div className="relative flex-1 flex gap-px bg-white">
+        {RAIL_DIRECTIONS.map(({ key, name }) => (
           <div
-            key={`micro-${idx}`}
-            className="absolute w-full min-h-[4px] bg-amber-300 z-10"
-            style={{ top: `${topPct}%`, height: `${heightPct}%` }}
-            title={stop.label || 'Stop tecnico'}
-          />
-        );
-      })}
+            key={key}
+            className={`relative flex-1 ${railBg} overflow-hidden`}
+            title={hasTimeline ? undefined : 'Fasce orarie non disponibili'}
+          >
+            {getRailSegments(corridorData, key).map((seg, idx) => {
+              const style = SEGMENT_STYLES[seg.type];
+              const topPct = (seg.start_min / MINUTES_PER_DAY) * 100;
+              const heightPct = ((seg.end_min - seg.start_min) / MINUTES_PER_DAY) * 100;
+              return (
+                <div
+                  key={idx}
+                  className={`absolute inset-x-0 ${style.className}`}
+                  style={{ top: `${topPct}%`, height: `${heightPct}%`, minHeight: '4px' }}
+                  title={`${style.title} · ${name} · ${formatMinutes(seg.start_min)}-${formatMinutes(seg.end_min)}`}
+                />
+              );
+            })}
+          </div>
+        ))}
 
-      {/* Tacche orarie centrate verticalmente sulla linea, con etichetta nel varco */}
-      {[
-        { pct: 25, label: '06h' },
-        { pct: 50, label: '12h' },
-        { pct: 75, label: '18h' },
-      ].map(({ pct, label }) => (
-        <div
-          key={label}
-          className="absolute left-0 right-0 flex items-center pointer-events-none -translate-y-1/2 px-1"
-          style={{ top: `${pct}%` }}
-        >
-          <div className="flex-1 border-t border-slate-500/25" />
-          <span className="text-[8.5px] font-semibold text-slate-600/80 pl-1 leading-none select-none">
-            {label}
-          </span>
-        </div>
-      ))}
+        {/* Tacche orarie su entrambi i binari, etichetta al centro */}
+        {[
+          { pct: 25, label: '06h' },
+          { pct: 50, label: '12h' },
+          { pct: 75, label: '18h' },
+        ].map(({ pct, label }) => (
+          <div
+            key={label}
+            className="absolute left-0 right-0 flex items-center pointer-events-none -translate-y-1/2"
+            style={{ top: `${pct}%` }}
+          >
+            <div className="flex-1 border-t border-slate-500/30" />
+            <span className="text-[8px] font-semibold text-slate-600 bg-white/75 rounded-sm px-0.5 leading-none">
+              {label}
+            </span>
+            <div className="flex-1 border-t border-slate-500/30" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
@@ -324,8 +263,8 @@ export default function App() {
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    // Sorgente dati: in produzione (GitHub Pages) resta traffic_data.json; in locale
-    // .env.local imposta VITE_DATA_FILE=traffic_data_whitelist.json per l'A/B test.
+    // Sorgente dati: snapshot della pipeline v2 (fasce orarie per senso di marcia).
+    // VITE_DATA_FILE resta come override per prove locali.
     const dataUrl = import.meta.env.VITE_DATA_FILE || 'traffic_data.json';
     fetch(`./${dataUrl}`)
       .then((res) => {
@@ -357,7 +296,7 @@ export default function App() {
         <AlertTriangle className="w-12 h-12 text-amber-500 mb-4" />
         <h2 className="text-xl font-bold mb-2">Dati non disponibili</h2>
         <p className="text-slate-400 text-center max-w-md">
-          Esegui <code className="text-blue-400 bg-slate-800 px-2 py-1 rounded">python fetch_traffic.py</code> per raccogliere i dati.
+          Esegui <code className="text-blue-400 bg-slate-800 px-2 py-1 rounded">python -m pipeline</code> per raccogliere i dati.
         </p>
       </div>
     );
@@ -525,9 +464,8 @@ export default function App() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-300 text-xs font-medium">
-              {filteredDays.map((day, idx) => {
+              {filteredDays.map((day) => {
                 const isToday = day.date === todayRome;
-                const prevDay = idx > 0 ? filteredDays[idx - 1] : null;
 
                 return (
                   <tr 
@@ -553,7 +491,7 @@ export default function App() {
                     {(filterAxis === 'ALL' || filterAxis === 'FREJUS') && (
                       <td className="p-0 h-px border-l border-slate-200 align-top">
                         <div className="flex h-full min-h-[110px] items-stretch">
-                          <TimelineRibbon day={day} prevDay={prevDay} corridorKey="frejus" />
+                          <TimelineRibbon day={day} corridorKey="frejus" />
                           <div className="p-3.5 flex-1 min-w-0">
                             <CorridorContent corridor={day.frejus} corridorKey="frejus" />
                           </div>
@@ -565,7 +503,7 @@ export default function App() {
                     {(filterAxis === 'ALL' || filterAxis === 'MONTE_BIANCO') && (
                       <td className="p-0 h-px border-l-2 border-slate-200 align-top">
                         <div className="flex h-full min-h-[110px] items-stretch">
-                          <TimelineRibbon day={day} prevDay={prevDay} corridorKey="monte_bianco" />
+                          <TimelineRibbon day={day} corridorKey="monte_bianco" />
                           <div className="p-3.5 flex-1 min-w-0">
                             <CorridorContent corridor={day.monte_bianco} corridorKey="monte_bianco" />
                           </div>
@@ -581,9 +519,8 @@ export default function App() {
 
         {/* 2. VISTA MOBILE */}
         <div className="md:hidden space-y-3">
-          {filteredDays.map((day, idx) => {
+          {filteredDays.map((day) => {
             const isToday = day.date === todayRome;
-            const prevDay = idx > 0 ? filteredDays[idx - 1] : null;
 
             return (
               <div 
@@ -610,7 +547,7 @@ export default function App() {
                   {/* Fréjus Mobile */}
                   {(filterAxis === 'ALL' || filterAxis === 'FREJUS') && (
                     <div className="rounded-lg bg-slate-50 border border-slate-200 overflow-hidden flex items-stretch min-h-[90px]">
-                      <TimelineRibbon day={day} prevDay={prevDay} corridorKey="frejus" />
+                      <TimelineRibbon day={day} corridorKey="frejus" />
                       <div className="p-3 flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1.5">
                           <div className="w-12 h-6 bg-white p-0.5 rounded border border-slate-200/90 shadow-2xs shrink-0 flex items-center justify-center">
@@ -632,7 +569,7 @@ export default function App() {
                   {/* Monte Bianco Mobile */}
                   {(filterAxis === 'ALL' || filterAxis === 'MONTE_BIANCO') && (
                     <div className="rounded-lg bg-slate-50 border border-slate-200 overflow-hidden flex items-stretch min-h-[90px]">
-                      <TimelineRibbon day={day} prevDay={prevDay} corridorKey="monte_bianco" />
+                      <TimelineRibbon day={day} corridorKey="monte_bianco" />
                       <div className="p-3 flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1.5">
                           <div className="w-12 h-6 bg-white p-0.5 rounded border border-slate-200/90 shadow-2xs shrink-0 flex items-center justify-center">
