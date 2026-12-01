@@ -20,6 +20,13 @@
   cron GitHub di paracadute, se partono in ritardo, saltino la chiamata Gemini quando i dati hanno meno di
   100 minuti; che le fasce per senso corrispondano alle fonti (confronto a campione con SITAF/SFTRF/ATMB).
 - Il branch `feat/binari-per-senso` (locale e remoto) è unito e si può cancellare.
+- **Rifiniture 2026-12-01 (branch `feat/rifiniture-binari`, da rivedere e unire):** direzioni una sola
+  volta nell'intestazione fissa (binario continuo tra i giorni), cantieri solo nel testo (binario verde),
+  badge sopra il titolo, una riga per evento, stop tecnico senza bordo. Dettagli in §5.
+- **Nota dell'owner da tenere d'occhio:** i cantieri ora non colorano il binario perché di solito sono
+  quasi ininfluenti per i 40-44t. Se in futuro un cantiere crea code vere (es. A5 a corsia unica con
+  attese, scambi di carreggiata lunghi nelle ore di punta), valutare un'eccezione: per esempio colorare in
+  ocra i cantieri con ritardo dichiarato dalla fonte (`delay_min`). Decisione dell'owner, con test.
 - Decisioni dell'owner (2026-11-30/12-01): il binario misura il **corridoio** (traforo + arterie A32/A43,
   A40/A5); rosso = nessun transito 40-44t, giallo ocra = passa, ocra tratteggiato = deviazione da verificare;
   svincoli solo testo; stop tecnici sul binario da 45 minuti inclusi; layout fisso (sinistra IT→FR ↑,
@@ -250,6 +257,27 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 ---
 
 ## 5. Last Session Notes
+
+### 2026-12-01 — Rifiniture del binario (branch `feat/rifiniture-binari`)
+
+- **Changed:**
+  - `pipeline/derive.py` — i `CANTIERE` non producono fasce: binario verde, nota nel testo, stato del
+    giorno invariato (decisione dell'owner). `tests/test_derive.py`: test aggiornato + test che il senso
+    unico alternato resta ocra.
+  - `src/App.jsx` — direzioni tolte da ogni giorno e messe una volta nell'intestazione fissa della tabella,
+    allineate ai binari (desktop) e in una riga della barra in alto (mobile); badge "BLOCCO TOTALE" sempre
+    sopra il titolo; dettagli una riga per evento (la pipeline li unisce con " · "); stop tecnico senza
+    bordo; titolo/dettagli del blocco a 14/12 px su mobile come gli altri riquadri. Corretto un difetto
+    preesistente: l'intestazione della tabella si fermava a 72 px fissi e, quando la barra in alto va a
+    capo (pagina stretta), finiva in parte nascosta; ora l'altezza reale è misurata (`--header-h`).
+  - `src/index.css` — valore iniziale di `--header-h`.
+  - `README.md`, `PROGRESS.md` — regola cantieri, posizione delle etichette, nota per il futuro.
+- **Verified:** `python -m pytest` → 87 passed; `npm run lint` → exit 0, nessun problema; `npm run build`
+  → exit 0. Anteprima locale con lo snapshot ricalcolato dal giro delle 10:15 (poi ripristinato) a 1380,
+  800 e 375 px: etichette allineate ai binari (misurate, stesso bordo sinistro e 64 px), rosso continuo
+  tra i giorni, Monte Bianco verde, nessun errore in console.
+- **Debt touched:** none
+- **Blocked / needs decision:** merge su `main` dopo revisione dell'owner.
 
 ### 2026-12-01 — Cut-over verificato in produzione
 

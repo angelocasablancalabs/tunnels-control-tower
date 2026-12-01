@@ -70,7 +70,9 @@ src/App.jsx  (dashboard: filters, two timeline rails per corridor (IT→FR, FR�
 - **Timeline rails:** one rail per direction (left IT→FR, right FR→IT), fixed layout. Red = no transit for
   40-44 t trucks; ochre = restriction, the truck gets through; hatched ochre = detour not stated by the
   source (to verify); yellow = technical stop of 45 minutes or more (shorter stops: text only). Interchange
-  closures stay in the text only. The rail covers the whole corridor (tunnel + A32/A43, A40/A5).
+  closures and roadworks (lane reductions, carriageway crossovers) stay in the text only. The direction
+  labels sit once in the sticky table header (desktop) or in the sticky page header (mobile), so a night
+  closure reads as one continuous red band across two days. The rail covers the whole corridor (tunnel + A32/A43, A40/A5).
 - **Dispatch rule (v2, single place: `classify_impact` in `pipeline/models.py`):** `BLOCCO_TOTALE` only for a
   closure whose detour is explicitly forbidden to 40-44 t trucks or does not exist (tunnel closures).
   Detours not qualified for trucks (`NON_INDICATA`), interchange-only closures (`CHIUSURA_SVINCOLO`),
