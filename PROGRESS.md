@@ -10,6 +10,12 @@
 
 ### Update 2026-12-01 — cut-over v2 + binari per senso: IN PRODUZIONE
 
+- **Linee di separazione della tabella (2026-12-01, solo locale, da pushare):** intestazione identica da
+  ferma e bloccata in alto (linee e angoli spostati su un div interno: con `border-collapse` i bordi di una
+  cella sticky restavano indietro); bordi laterali di ogni binario più marcati, linea centrale del binario
+  prolungata nell'intestazione, separatori spessi tra Data | Fréjus | Monte Bianco. Il bordo destro del
+  binario più scuro vale anche nelle card mobile.
+
 - **Fatto e verificato.** Branch `feat/binari-per-senso` unito a `main` (merge `870020a`, conflitto
   modify/delete su `public/traffic_data_v2.json` risolto confermando la cancellazione). Primo giro v2 in
   produzione: dispatch cron-job.org delle 10:15, run `46614676236` di `deploy.yml` **success** (pytest +
@@ -266,6 +272,12 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 ---
 
 ## 5. Last Session Notes
+
+### 2026-12-01 — Linee di separazione della tabella desktop
+- Changed: `src/App.jsx` — righe di intestazione con linee/angoli sul div interno (stesso aspetto da ferma e da bloccata); bordi laterali dei binari più scuri; linea centrale IT→FR/FR→IT prolungata nell'intestazione; separatori da 3px tra colonna Data, gruppo Fréjus e gruppo Monte Bianco.
+- Verified: `npm run lint` → exit 0, zero problemi; `npm run build` → ok (CSS 25.05 kB, JS 244.85 kB); browser 1340px: linee di intestazione e corpo allineate al pixel, nei due stati.
+- Debt touched: none
+- Blocked / needs decision: none
 
 ### 2026-12-01 — Rimozione dei file v1
 - Changed: rimossi con `git rm` `fetch_traffic.py`, `check_freshness.py`, `fetch_traffic_whitelist.py`,

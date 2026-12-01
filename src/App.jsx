@@ -202,11 +202,11 @@ const CorridorContent = ({ corridor, corridorKey }) => {
 // Etichette dei due binari, una sola volta nell'intestazione fissa (desktop): così il
 // binario resta continuo da un giorno all'altro. Larghezza uguale al binario (w-16).
 const RailDirectionLabels = () => (
-  <div className="flex w-16 shrink-0 self-stretch border-r border-slate-700 normal-case tracking-tight">
-    {RAIL_DIRECTIONS.map(({ key, arrow, label, name }) => (
+  <div className="flex w-16 shrink-0 self-stretch border-r border-slate-400 normal-case tracking-tight">
+    {RAIL_DIRECTIONS.map(({ key, arrow, label, name }, idx) => (
       <div
         key={key}
-        className="flex-1 flex flex-col items-center justify-center leading-none gap-0.5"
+        className={`flex-1 flex flex-col items-center justify-center leading-none gap-0.5 ${idx > 0 ? 'border-l border-white' : ''}`}
         title={`Binario direzione ${name}`}
       >
         <span className="text-sm font-extrabold text-white">{arrow}</span>
@@ -238,7 +238,7 @@ const TimelineRibbon = ({ day, corridorKey }) => {
   const railBg = hasTimeline ? 'bg-emerald-200' : 'bg-slate-200';
 
   return (
-    <div className="flex flex-col w-14 sm:w-16 self-stretch border-r border-slate-200 shrink-0 select-none">
+    <div className="flex flex-col w-14 sm:w-16 self-stretch border-r border-slate-400 shrink-0 select-none">
       <div className="relative flex-1 flex gap-px bg-white">
         {RAIL_DIRECTIONS.map(({ key, name }) => (
           <div
@@ -462,11 +462,16 @@ export default function App() {
         <div className="hidden md:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-visible">
           <table className="w-full text-left border-collapse table-fixed">
             <thead>
-              <tr className="bg-slate-900 text-white text-xs uppercase tracking-wider font-bold border-b border-slate-300">
-                <th className="sticky top-(--header-h) z-20 bg-slate-900 shadow-sm py-3 px-4 w-44 rounded-tl-xl border-b border-slate-300">Data</th>
+              {/* Linee e angoli dell'intestazione stanno sul div interno, non sulla cella: con
+                  border-collapse i bordi di una cella sticky non la seguono quando si blocca.
+                  La cella ha lo sfondo della pagina, così gli angoli arrotondati restano puliti. */}
+              <tr className="text-white text-xs uppercase tracking-wider font-bold">
+                <th className="sticky top-(--header-h) z-20 bg-slate-100 p-0 h-px w-44">
+                  <div className="h-full flex items-center bg-slate-900 py-3 px-4 rounded-tl-xl border-b border-slate-300">Data</div>
+                </th>
                 {(filterAxis === 'ALL' || filterAxis === 'FREJUS') && (
-                  <th className={`sticky top-(--header-h) z-20 bg-slate-900 shadow-sm p-0 border-l border-slate-700 border-b border-slate-300 ${filterAxis === 'ALL' ? 'w-[calc((100%-11rem)/2)]' : ''} ${filterAxis === 'FREJUS' ? 'rounded-tr-xl' : ''}`}>
-                    <div className="flex items-stretch">
+                  <th className={`sticky top-(--header-h) z-20 bg-slate-100 p-0 h-px ${filterAxis === 'ALL' ? 'w-[calc((100%-11rem)/2)]' : ''}`}>
+                    <div className={`flex items-stretch h-full bg-slate-900 border-l-[3px] border-l-slate-600 border-b border-b-slate-300 ${filterAxis === 'FREJUS' ? 'rounded-tr-xl' : ''}`}>
                     <RailDirectionLabels />
                     <div className="flex items-center gap-2.5 py-3 px-4">
                       <div className="w-14 h-7.5 bg-white p-1 rounded-md shadow-xs shrink-0 flex items-center justify-center">
@@ -484,8 +489,8 @@ export default function App() {
                   </th>
                 )}
                 {(filterAxis === 'ALL' || filterAxis === 'MONTE_BIANCO') && (
-                  <th className={`sticky top-(--header-h) z-20 bg-slate-900 shadow-sm p-0 border-l-2 border-slate-700 border-b border-slate-300 rounded-tr-xl ${filterAxis === 'ALL' ? 'w-[calc((100%-11rem)/2)]' : ''}`}>
-                    <div className="flex items-stretch">
+                  <th className={`sticky top-(--header-h) z-20 bg-slate-100 p-0 h-px ${filterAxis === 'ALL' ? 'w-[calc((100%-11rem)/2)]' : ''}`}>
+                    <div className={`flex items-stretch h-full bg-slate-900 border-l-[3px] border-l-slate-600 border-b border-b-slate-300 rounded-tr-xl`}>
                     <RailDirectionLabels />
                     <div className="flex items-center gap-2.5 py-3 px-4">
                       <div className="w-14 h-7.5 bg-white p-1 rounded-md shadow-xs shrink-0 flex items-center justify-center">
@@ -530,8 +535,8 @@ export default function App() {
 
                     {/* COLONNA FREJUS */}
                     {(filterAxis === 'ALL' || filterAxis === 'FREJUS') && (
-                      <td className="p-0 h-px border-l border-slate-200 align-top">
-                        <div className="flex h-full min-h-[110px] items-stretch">
+                      <td className="p-0 h-px align-top">
+                        <div className="flex h-full min-h-[110px] items-stretch border-l-[3px] border-l-slate-600">
                           <TimelineRibbon day={day} corridorKey="frejus" />
                           <div className="p-3.5 flex-1 min-w-0">
                             <CorridorContent corridor={day.frejus} corridorKey="frejus" />
@@ -542,8 +547,8 @@ export default function App() {
 
                     {/* COLONNA MONTE BIANCO */}
                     {(filterAxis === 'ALL' || filterAxis === 'MONTE_BIANCO') && (
-                      <td className="p-0 h-px border-l-2 border-slate-200 align-top">
-                        <div className="flex h-full min-h-[110px] items-stretch">
+                      <td className="p-0 h-px align-top">
+                        <div className="flex h-full min-h-[110px] items-stretch border-l-[3px] border-l-slate-600">
                           <TimelineRibbon day={day} corridorKey="monte_bianco" />
                           <div className="p-3.5 flex-1 min-w-0">
                             <CorridorContent corridor={day.monte_bianco} corridorKey="monte_bianco" />
