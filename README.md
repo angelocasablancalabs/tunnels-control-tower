@@ -222,9 +222,10 @@ Deployment is automated by [`.github/workflows/deploy.yml`](./.github/workflows/
 GitHub cron is best-effort. Since 2026-10-21 the `15 8` UTC cron has been firing between 13:00 and 18:00
 UTC and the `15 15` UTC cron between 16:00 and 24:00 UTC, every day, so data reached the dashboard 5-10 hours late.
 
-Since **2026-11-29** a **cron-job.org** job (owner's account, job id `8972878`, title
-"tunnels-control-tower dispatch v1 (10:15 / 17:15)") calls GitHub's API at **10:15 and 17:15 Europe/Rome**
-(`15 10,17 * * *`, job time zone Europe/Rome, so no DST drift):
+Since **2026-11-29** a **cron-job.org** job (owner's account, job id `8972878`) calls GitHub's API on a
+fixed schedule in the job time zone Europe/Rome, so no DST drift. Until 2026-12-01 it ran at 10:15 and 17:15
+(`15 10,17 * * *`); since the evening of **2026-12-01** it runs **every hour 07:15–19:15** (`15 7-19 * * *`,
+title "tunnels-control-tower dispatch v2 (ogni ora 07:15-19:15)"):
 
 ```
 POST https://api.github.com/repos/angelocasablancalabs/tunnels-control-tower/actions/workflows/deploy.yml/dispatches
@@ -248,7 +249,7 @@ body: {"ref":"main"}
   that run's saved model response instead of calling Gemini, rebuilds the snapshot with the current time and
   writes a ~2 kB history record that points to the original (`reused_from`). Any doubt (different
   fingerprint, new day, unreadable record) falls back to a normal Gemini call. This makes extra slots cheap:
-  the intended cron-job.org schedule is **every hour 07:15–19:15 Europe/Rome** (`15 7-19 * * *`), and the
+  the cron-job.org schedule is **every hour 07:15–19:15 Europe/Rome** (`15 7-19 * * *`), and the
   dashboard header shows the next slot from the `UPDATE_SLOTS` list in `src/App.jsx`. Keep that list and the
   cron-job.org job in sync.
 

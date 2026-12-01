@@ -10,15 +10,16 @@
 
 ### Update 2026-12-01 — cut-over v2 + binari per senso: IN PRODUZIONE
 
-- **Giri ogni ora, Gemini solo se le fonti cambiano (2026-12-01, solo locale, da pushare).** Richiesta:
+- **Giri ogni ora, Gemini solo se le fonti cambiano (2026-12-01, pushato, commit `adb3945`).** Richiesta:
   un collega vuole dati più freschi senza consumare la chiave API dell'owner. Ogni giro calcola
   un'impronta di quello che vedrebbe Gemini (modello, prompt con la data, ogni pagina/PDF/immagine): se è
   uguale all'ultima run pubblicata di oggi, riusa la risposta salvata, nessuna chiamata API, e scrive uno
   storico da ~2 kB con `reused_from`. Impronta verificata stabile su due scaricamenti reali di fila; prova
   end-to-end senza API su fonti vere: stessi giorni dello snapshot pubblicato. In testata compare
   "Prossimo: HH:MM" (lista `UPDATE_SLOTS` in `src/App.jsx`).
-  **Da fare dall'owner dopo il push:** su cron-job.org (job `8972878`) passare da `15 10,17 * * *` a
-  **ogni ora 07:15–19:15** (`15 7-19 * * *`, fuso Europe/Rome) e rinominare il job. Il primo giro di ogni
+  **cron-job.org aggiornato (2026-12-01 pomeriggio):** job `8972878` ora **ogni ora 07:15–19:15**
+  (`15 7-19 * * *`, fuso Europe/Rome), titolo "dispatch v2 (ogni ora 07:15-19:15)"; primo giro nuovo alle
+  17:15 (chiama Gemini: i record di oggi non hanno ancora l'impronta), dalle 18:15 atteso il riuso. Il primo giro di ogni
   giorno chiama sempre Gemini (l'impronta contiene la data). Controllare nei primi giorni, nel log di
   Actions, che i giri successivi stampino "Fonti invariate ... nessuna chiamata API".
 
@@ -298,7 +299,8 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
   storico temporaneo → "Fonti invariate ... nessuna chiamata API", 21 eventi, giorni identici a
   `public/traffic_data.json`; browser a 375 e 800 px.
 - Debt touched: none (le regole di dispatch e le fonti non cambiano).
-- Blocked / needs decision: l'owner aggiorna gli orari su cron-job.org.
+- Blocked / needs decision: none (orari cron-job.org aggiornati lo stesso giorno: login dell'owner nel
+  browser integrato, modifica preparata dall'agente, "Salva" cliccato dall'owner).
 
 ### 2026-12-01 — Linee di separazione della tabella desktop
 - Changed: `src/App.jsx` — righe di intestazione con linee/angoli sul div interno (stesso aspetto da ferma e da bloccata); bordi laterali dei binari più scuri; linea centrale IT→FR/FR→IT prolungata nell'intestazione; separatori da 3px tra colonna Data, gruppo Fréjus e gruppo Monte Bianco.
