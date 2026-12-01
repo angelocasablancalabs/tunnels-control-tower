@@ -40,10 +40,13 @@
   destra FR→IT ↓). Cut-over: un solo merge insieme al binario doppio; test o pipeline falliti = niente dati
   nuovi, il sito resta sull'ultimo dato buono; due cron GitHub come paracadute (tolti i recovery);
   Python 3.14 in CI; v1 spenta in due tempi.
-- **Prossimo (dopo qualche giorno di v2 in produzione):** commit separato che rimuove `fetch_traffic.py`,
-  `check_freshness.py`, `fetch_traffic_whitelist.py`, `compare_runs.py`, `auto_runner.py`,
-  `traffic_data_whitelist.json`, `pipeline/compare.py` (+ test) e la riga `VITE_DATA_FILE` dei
-  `.env.local` locali. Decisione separata: `google-genai` 3.x.
+- **File v1 rimossi (2026-12-01, richiesta dell'owner):** `fetch_traffic.py`, `check_freshness.py`,
+  `fetch_traffic_whitelist.py`, `compare_runs.py`, `auto_runner.py`, `traffic_data_whitelist.json` (root e
+  `public/`), `pipeline/compare.py` + `tests/test_compare.py`. Restano nella cronologia git; `data/compare/`
+  resta come archivio. **Da fare a mano su ogni macchina:** cancellare `.env.local` (conteneva solo
+  `VITE_DATA_FILE=traffic_data_whitelist.json`, file che non esiste più: `npm run dev` e anche
+  `npm run build` in locale caricherebbero un file mancante). Decisione separata ancora aperta:
+  `google-genai` 3.x.
 - Aperto: le ordinanze di blocco PL nelle aree di stoccaggio (prefetture, es. caso Orelle) non sono coperte
   dalle fonti in whitelist; aggiungere una fonte è ASK FIRST.
 
@@ -110,7 +113,7 @@
 - [x] **Phase 2** — ingestion, structured Gemini extraction, atomic publishing + history (`ingest.py`,
   `extract.py`, `publish.py`, `__main__.py`); secrets outside the repo.
 - [x] **Phase 3** — shadow workflow in CI + automatic v1/v2 comparison (`compare.py`, `shadow-v2.yml`).
-- [~] **Phase 4 — cut-over (ASK FIRST).** *Fatto e in produzione dal 2026-12-01 (merge `870020a`, primo giro v2 verde alle 10:15); rimozione file v1 ancora da fare.* After some days of shadow data, the owner decides whether v2
+- [~] **Phase 4 — cut-over (ASK FIRST).** *Fatto e in produzione dal 2026-12-01 (merge `870020a`, primo giro v2 verde alle 10:15); file v1 rimossi lo stesso giorno, cron GitHub tolti.* After some days of shadow data, the owner decides whether v2
   becomes production. Then: `deploy.yml` runs `python -m pipeline` writing `public/traffic_data.json`;
   remove `fetch_traffic.py`, `check_freshness.py`, `fetch_traffic_whitelist.py`, `compare_runs.py`,
   `auto_runner.py`, root `traffic_data_whitelist.json`, `shadow-v2.yml`; remove or keep the four GitHub
@@ -263,6 +266,21 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 ---
 
 ## 5. Last Session Notes
+
+### 2026-12-01 — Rimozione dei file v1
+- Changed: rimossi con `git rm` `fetch_traffic.py`, `check_freshness.py`, `fetch_traffic_whitelist.py`,
+  `compare_runs.py`, `auto_runner.py`, `traffic_data_whitelist.json`, `public/traffic_data_whitelist.json`
+  (snapshot A/B di ottobre, finiva anche su Pages), `pipeline/compare.py` e `tests/test_compare.py`
+  (confronto v1/v2, senza più una v1). Riferimenti aggiornati in `README.md` (sezione script legacy
+  sostituita da una nota su `VITE_DATA_FILE`), `AGENTS.md` (§0, §1 conteggio test, §4.3, §4.9, tolta la voce
+  ASK FIRST ormai eseguita), `requirements.txt` e `.gitignore` (solo commenti). Dipendenze invariate:
+  `python-dotenv` serve ancora a `pipeline/__main__.py`. `VITE_DATA_FILE` resta in `src/App.jsx` come
+  override locale generico.
+- Verified: `python -m pytest` → 84 passed (87 − 3 test del comparatore); `npm run lint` → exit 0, nessun
+  problema; `npm run build` → built in 367 ms, CSS invariato (24.82 kB, stesso hash).
+- Debt touched: roadmap fase 4 chiusa (salvo `google-genai` 3.x); TD-03 (riguardava `fetch_traffic.py`) superato.
+- Blocked / needs decision: `.env.local` locale non cancellato dall'agente (azione bloccata dal permesso
+  automatico): lo cancella l'owner su ogni macchina.
 
 ### 2026-12-01 — Tolti i cron GitHub di paracadute
 - Changed: `.github/workflows/deploy.yml` — rimosso il blocco `schedule` (`15 8` e `15 15` UTC) e il ramo

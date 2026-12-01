@@ -63,7 +63,7 @@ src/App.jsx  (dashboard: filters, two timeline rails per corridor (IT→FR, FR�
 ```
 
 - **v1** (`fetch_traffic.py`, Gemini + Google Search writing free text) produced the data until the
-  cut-over of 2026-12-01. It no longer runs; its files are kept until a separate removal commit.
+  cut-over of 2026-12-01. Its files and the October A/B tools were removed on 2026-12-01 (see git history).
 - **v2** keeps the v1 text fields (`status`, `title`, `details`, `micro_stops`) for the text boxes and adds
   structured data (`events`, `event_ids`, per-day `segments` in minutes **per travel direction**). The UI
   draws the timeline rails from `segments` only: no time window is inferred from prose any more.
@@ -163,15 +163,14 @@ fleet-bridge project). It is not synced between computers: create it on each one
 
 Start from the tracked template [`.env.example`](./.env.example) (empty keys only). `python -m pipeline`
 reads, in order of precedence: native environment variables (the CI secret) > that `secrets.env` > a
-local `.env`; empty values never mask a value defined later. The legacy v1 scripts (`fetch_traffic.py`,
-`fetch_traffic_whitelist.py`) only read a local `.env`.
+local `.env`; empty values never mask a value defined later.
 
 > ⚠️ **Never commit `.env` or `secrets.env`.** `.env` and `.env.*` are git-ignored; the key must be rotated if it is ever exposed.
 
 ### Pipeline v2 (`python -m pipeline`)
 
 ```bash
-python -m pytest                          # 86 offline tests (network and Gemini are mocked)
+python -m pytest                          # offline tests (network and Gemini are mocked)
 python -m pipeline --dry-run              # ingest the 8 sources only: no API call, no file written
 python -m pipeline                        # full run (~3-4 min): writes public/traffic_data.json
                                           #   and data/history/YYYY-MM-DD/HHMM.json
@@ -186,58 +185,13 @@ Sources (`pipeline/sources.py`): SFTRF tunnel and A43 pages, SITAF T4 and A32 mo
 planning PDFs, ATMB A40/RN205 calendar, SAV A5 page, and RAV's worksite plan, which is published as an
 **image** inside the latest "Pianificazione dei cantieri" news post. No web search is used.
 
-### Legacy v1 scripts (production until the v2 cut-over)
+### Local data override (`VITE_DATA_FILE`)
 
-`fetch_traffic.py` no longer runs in CI since the cut-over of 2026-12-01. It and the local A/B tools from
-October (`fetch_traffic_whitelist.py`, `compare_runs.py`, `auto_runner.py`) are superseded by pipeline v2;
-they will be removed in a separate commit and are documented below only for reference.
-
-`fetch_traffic_whitelist.py` is a parallel, experimental pipeline that produces the **same JSON
-contract** without Google Search grounding. It downloads the official sources in a fixed whitelist
-(SFTRF T4 + A43, SITAF T4 + A32 monthly PDFs, TMB-GEIE planning PDFs, ATMB, SAV A5), sends the cleaned
-text plus the PDF bytes as one multimodal request to `gemini-3.8-flash` with **no tools enabled**, and
-writes `public/traffic_data_whitelist.json` (plus a root copy). It never touches the production files.
-
-```bash
-# 1. Ingest only — no API call, no files written (useful to check the sources are reachable)
-python fetch_traffic_whitelist.py --dry-run
-
-# 2. Full run — requires GEMINI_API_KEY. Uses the Interactions API (client.interactions.create).
-python fetch_traffic_whitelist.py
-
-# 3. Compare the two snapshots, day by day, on both axes
-python compare_runs.py            # full report
-python compare_runs.py --summary  # summary only
-
-# 4. Keep the loop running unattended: fetch + compare, every 3 hours by default
-python auto_runner.py             # Ctrl+C to stop cleanly
-python auto_runner.py --hours 6   # longer interval
-python auto_runner.py --minutes 5 # quick iteration
-python auto_runner.py --once      # single cycle, then exit
-```
-
-`auto_runner.py` runs both steps with `sys.executable` from the repository root (they read
-`public/...` and `.env` relative to the cwd), prints their output live with a timestamp before and
-after each one, and appends a concise summary — including the comparator's `RIEPILOGO` block — to
-`logs/shadow_test.log`, which is git-ignored. Launch it with the `.venv` interpreter so the pipeline
-dependencies resolve. A failed fetch does **not** abort the loop: the comparison still runs against the
-last available snapshot B and the anomaly is recorded in the log. `--once` exits `1` if either step
-fails, which makes it usable as a CI smoke check.
-
-To look at the whitelist snapshot in the dev server, create a git-ignored `.env.local` in the repo root:
-
-```bash
-VITE_DATA_FILE=traffic_data_whitelist.json
-```
-
-`src/App.jsx` reads `import.meta.env.VITE_DATA_FILE` and falls back to `traffic_data.json`, so:
-
-- `npm run dev` with that file → the dashboard renders the whitelist snapshot (A/B evaluation);
-- a production build **without** it (i.e. every CI/GitHub Pages run, since `.env.local` is git-ignored)
-  → the emitted bundle is byte-identical to the pre-existing one and still loads `traffic_data.json`.
-
-Delete the variable (or the file) to return local development to the production data source. The UI
-itself is unchanged: there is no in-app toggle, by design.
+`src/App.jsx` reads `import.meta.env.VITE_DATA_FILE` and falls back to `traffic_data.json`. Leave it
+unset: a git-ignored `.env.local` with `VITE_DATA_FILE=<file>` makes both `npm run dev` **and** a local
+`npm run build` load that file instead (CI has no `.env.local`, so Pages always loads `traffic_data.json`).
+The October A/B snapshot `traffic_data_whitelist.json` no longer exists: remove any `.env.local` line
+pointing to it.
 
 
 ## Available Scripts
@@ -248,12 +202,8 @@ itself is unchanged: there is no in-app toggle, by design.
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run ESLint across the repository |
-| `python -m pytest` | Run the pipeline v2 test suite (86 tests) |
+| `python -m pytest` | Run the pipeline v2 test suite |
 | `python -m pipeline` | Pipeline v2 (production): regenerate `public/traffic_data.json` + history (see flags above) |
-| `python fetch_traffic.py` | *Retired v1* (not run since 2026-12-01; removal pending) |
-| `python fetch_traffic_whitelist.py` | *Legacy A/B:* regenerate `public/traffic_data_whitelist.json` |
-| `python compare_runs.py` | *Legacy A/B:* diff between the grounding and whitelist snapshots |
-| `python auto_runner.py` | *Legacy A/B:* loop fetch + compare locally, log to `logs/shadow_test.log` |
 
 > Tests cover the Python pipeline v2 only. The frontend has **no test runner and no type-checker** (debt tracked in [`PROGRESS.md`](./PROGRESS.md)).
 
@@ -300,7 +250,8 @@ On `workflow_dispatch`, [`deploy.yml`](./.github/workflows/deploy.yml) runs `pyt
 `data/history/` with `[skip ci]`, then builds and deploys Pages with the data just written. If the tests or
 the pipeline fail, the run stops and the site keeps the last good data; the history record of a rejected
 run is still committed. A plain `git push` only rebuilds the site (no Gemini call). The former shadow
-workflow (`shadow-v2.yml`) was removed at the cut-over; `data/compare/` is kept as an archive.
+workflow (`shadow-v2.yml`) was removed at the cut-over; `data/compare/` is kept as a read-only archive
+(the comparator `pipeline/compare.py` was removed with the v1 files).
 
 ### One-off setup (GitHub UI)
 

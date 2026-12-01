@@ -33,7 +33,7 @@ node_modules.broken/
 .env.*
 !.env.example
 
-# Python (data pipeline: fetch_traffic.py)
+# Python (data pipeline: pipeline/)
 __pycache__/
 *.py[cod]
 .venv/
