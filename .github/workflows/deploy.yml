@@ -8,12 +8,9 @@ name: Scheduled Traffic Update & Pages Deploy
 # configure-pages v5, upload-pages-artifact v3, deploy-pages v4) no longer run.
 
 on:
-  # Scheduler principale: cron-job.org (workflow_dispatch alle 10:15 e 17:15 Europe/Rome).
-  # I due cron di GitHub restano come paracadute: partono spesso in ritardo di ore, e il
-  # gate --min-interval della pipeline evita la seconda chiamata a Gemini se i dati sono freschi.
-  schedule:
-    - cron: '15 8 * * *'
-    - cron: '15 15 * * *'
+  # Unico scheduler: cron-job.org (workflow_dispatch alle 10:15 e 17:15 Europe/Rome).
+  # I cron di GitHub sono stati tolti il 2026-12-01: partivano con ore di ritardo e
+  # causavano aggiornamenti extra.
   push:
     branches: [ main ]
     # A frontend push must rebuild Pages immediately without spending Gemini
@@ -75,14 +72,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           # last_updated and the day window are computed in Europe/Rome.
           TZ: Europe/Rome
-        run: |
-          # Scheduled (fallback) runs skip the Gemini call if the snapshot is younger
-          # than 100 minutes; manual / cron-job.org dispatches always refresh.
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            python -m pipeline --min-interval 100
-          else
-            python -m pipeline
-          fi
+        run: python -m pipeline
 
       # Runs even if the pipeline failed, so the history record of a rejected run
       # (data/history) is kept; the build/deploy steps below still stop on failure.

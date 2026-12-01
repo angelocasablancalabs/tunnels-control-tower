@@ -16,9 +16,11 @@
   pipeline + deploy in ~3,5 min); commit del bot `f646c09` con `public/traffic_data.json` (`schema_version: 3`,
   22 eventi) e `data/history/2026-12-01/1015.json`; il file pubblicato su GitHub Pages coincide e il sito
   mostra il binario doppio colorato.
-- **Da controllare nei prossimi giorni:** che i giri delle 10:15 e 17:15 restino verdi (Actions); che i due
-  cron GitHub di paracadute, se partono in ritardo, saltino la chiamata Gemini quando i dati hanno meno di
-  100 minuti; che le fasce per senso corrispondano alle fonti (confronto a campione con SITAF/SFTRF/ATMB).
+- **Cron GitHub di paracadute tolti (2026-12-01, decisione dell'owner):** `deploy.yml` parte solo da
+  cron-job.org (10:15 e 17:15 Roma), da avvio manuale o da push. Niente più giri extra in ritardo; se il
+  token di cron-job.org scade (401), i dati restano fermi finché non viene rinnovato.
+- **Da controllare nei prossimi giorni:** che i giri delle 10:15 e 17:15 restino verdi (Actions) e che in
+  Actions non compaiano più run con evento `schedule`; che le fasce per senso corrispondano alle fonti (confronto a campione con SITAF/SFTRF/ATMB).
 - **Rifiniture 2026-12-01: IN PRODUZIONE.** Branch `feat/rifiniture-binari` unito (merge `5811d61`, push
   dell'owner), run di deploy `46630875051` success, sito controllato: direzioni una sola volta
   nell'intestazione fissa (binario continuo tra i giorni), badge sopra il titolo, una riga per evento, stop
@@ -260,6 +262,18 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 ---
 
 ## 5. Last Session Notes
+
+### 2026-12-01 — Tolti i cron GitHub di paracadute
+- Changed: `.github/workflows/deploy.yml` — rimosso il blocco `schedule` (`15 8` e `15 15` UTC) e il ramo
+  `--min-interval 100` che serviva solo ai giri `schedule`; ora lo step è `python -m pipeline`. Unico
+  scheduler: cron-job.org (job `8972878`). Decisione esplicita dell'owner (modifica deploy, ASK FIRST
+  soddisfatto dalla richiesta). `README.md` — sezioni Deployment/Scheduling/Data refresh allineate (tolti
+  anche il gate v1 `check_freshness.py` e la nota DST dei cron, non più pertinenti).
+- Verified: `npm run lint` → exit 0, nessun problema; `npm run build` → 1921 moduli, built in 687 ms;
+  `python -m pytest` → 87 passed; YAML di `deploy.yml` valido, trigger = `push`, `workflow_dispatch`.
+- Debt touched: none.
+- Blocked / needs decision: none. Rischio accettato: con un solo scheduler, un token scaduto ferma gli
+  aggiornamenti finché non viene rinnovato.
 
 ### 2026-12-01 — Rifiniture del binario (branch `feat/rifiniture-binari`)
 

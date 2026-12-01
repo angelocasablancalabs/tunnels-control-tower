@@ -261,12 +261,11 @@ itself is unchanged: there is no in-app toggle, by design.
 
 `vite.config.js` sets `base: './'` so the build emits relative asset URLs, which makes `dist/` deployable to a static host at any sub-path (e.g. GitHub Pages).
 
-Deployment is automated by [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) (production, v1). One job, started by an external scheduler, by fallback GitHub crons, by `workflow_dispatch`, or by a push (frontend only):
+Deployment is automated by [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) (production, v1). One job, started by the external scheduler (via `workflow_dispatch`), by a manual `workflow_dispatch`, or by a push (frontend only). There are no GitHub crons since 2026-12-01:
 
-1. a freshness gate (`check_freshness.py`) skips **scheduled** runs if the data is younger than 100 minutes; `workflow_dispatch` and push always proceed;
-2. except on push: installs `requirements.txt`, regenerates `public/traffic_data.json` with `GEMINI_API_KEY` from repository secrets (`TZ=Europe/Rome`) and commits it as `github-actions[bot]` (`[skip ci]`);
-3. runs `npm ci`, `npm run lint` and `npm run build`;
-4. publishes `dist/` through the official Pages actions (`configure-pages`, `upload-pages-artifact`, `deploy-pages`).
+1. except on push: installs `requirements.txt`, regenerates `public/traffic_data.json` with `GEMINI_API_KEY` from repository secrets (`TZ=Europe/Rome`) and commits it as `github-actions[bot]` (`[skip ci]`);
+2. runs `npm ci`, `npm run lint` and `npm run build`;
+3. publishes `dist/` through the official Pages actions (`configure-pages`, `upload-pages-artifact`, `deploy-pages`).
 
 ### Scheduling: why there is an external scheduler
 
@@ -287,16 +286,17 @@ body: {"ref":"main"}
 - The token is stored **only** in that cron-job.org job, never in the repository. When it expires, the
   dispatch fails with 401: create a new token with the same scope and paste it into the job's
   `Authorization` header.
-- Since the cut-over `deploy.yml` keeps two GitHub crons (08:15 and 15:15 UTC) as a fallback. They often
-  fire hours late; `python -m pipeline --min-interval 100` skips the Gemini call when the data is younger
-  than 100 minutes, otherwise a late cron costs one extra refresh.
+- cron-job.org is the **only** scheduler: the two fallback GitHub crons (08:15 and 15:15 UTC) were removed
+  on 2026-12-01 because they fired hours late and caused extra refreshes. If the token expires, no refresh
+  happens until it is renewed (the site keeps the last good data). `python -m pipeline --min-interval <min>`
+  still exists for manual use but CI no longer passes it.
 - First automatic run: 2026-11-30 10:15. The cron-job.org "test run" button was disabled in the
   embedded browser, so the first real dispatch is the one to verify (see `PROGRESS.md` §0).
 
 ### Data refresh in CI (pipeline v2)
 
-On `schedule` and `workflow_dispatch`, [`deploy.yml`](./.github/workflows/deploy.yml) runs `pytest`, then
-`python -m pipeline` (scheduled runs with `--min-interval 100`), commits `public/traffic_data.json` and
+On `workflow_dispatch`, [`deploy.yml`](./.github/workflows/deploy.yml) runs `pytest`, then
+`python -m pipeline`, commits `public/traffic_data.json` and
 `data/history/` with `[skip ci]`, then builds and deploys Pages with the data just written. If the tests or
 the pipeline fail, the run stops and the site keeps the last good data; the history record of a rejected
 run is still committed. A plain `git push` only rebuilds the site (no Gemini call). The former shadow
@@ -307,10 +307,8 @@ workflow (`shadow-v2.yml`) was removed at the cut-over; `data/compare/` is kept 
 - **Settings → Pages → Build and deployment → Source: GitHub Actions.** `configure-pages` fails if Pages is still on "Deploy from a branch".
 - **Settings → Secrets and variables → Actions → New repository secret:** `GEMINI_API_KEY`.
 - The repository should be **public** to stay within the free Actions-minutes and Pages tiers.
-- Leave the `github-pages` environment without required reviewers, or scheduled runs will queue instead of deploying.
-- The workflow must be on the **default branch** (`main`) before the schedule fires or the *Run workflow* button appears.
-
-> **DST caveat (fallback GitHub crons only):** they are fixed UTC. Italy is UTC+1 in winter (CET) and UTC+2 in summer (CEST), so they shift by one hour in local time from late March to late October. The cron-job.org job is not affected.
+- Leave the `github-pages` environment without required reviewers, or dispatched runs will queue instead of deploying.
+- The workflow must be on the **default branch** (`main`) before it can be dispatched or the *Run workflow* button appears.
 
 ## Project Governance
 
