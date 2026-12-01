@@ -22,6 +22,22 @@ const MONTHS_IT = [
   'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'
 ];
 
+// Orari (Europe/Rome) dei giri pianificati su cron-job.org: tenerli allineati al job.
+// Ogni giro ricontrolla le fonti; Gemini viene chiamato solo se una fonte è cambiata.
+const UPDATE_SLOTS = [
+  '07:15', '08:15', '09:15', '10:15', '11:15', '12:15', '13:15',
+  '14:15', '15:15', '16:15', '17:15', '18:15', '19:15'
+];
+
+// Prossimo giro rispetto all'ora attuale di Roma: "16:15" oppure "domani 07:15".
+const getNextUpdateLabel = (now = new Date()) => {
+  const romeTime = now.toLocaleTimeString('it-IT', {
+    timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', hour12: false
+  });
+  const next = UPDATE_SLOTS.find((slot) => slot > romeTime);
+  return next || `domani ${UPDATE_SLOTS[0]}`;
+};
+
 // Normalizzatore stringhe: rimuove trattini strani, accenti e spazi multipli
 const norm = (str) => (str || '')
   .toLowerCase()
@@ -396,10 +412,14 @@ export default function App() {
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-3 text-xs bg-slate-800 px-3 py-2 rounded-lg border border-slate-700 self-start sm:self-auto">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs bg-slate-800 px-3 py-2 rounded-lg border border-slate-700 self-start sm:self-auto">
             <Clock className="w-4 h-4 text-blue-400" />
             <span className="text-slate-300">Aggiornato:</span>
-            <span className="font-bold text-white">{data.last_updated}</span>
+            <span className="font-bold text-white whitespace-nowrap">{data.last_updated}</span>
+            <span className="whitespace-nowrap">
+              <span className="text-slate-300">Prossimo: </span>
+              <span className="font-bold text-white">{getNextUpdateLabel()}</span>
+            </span>
           </div>
         </div>
         {/* Legenda dei binari su mobile: una volta sola, ferma in alto (le card sono separate) */}

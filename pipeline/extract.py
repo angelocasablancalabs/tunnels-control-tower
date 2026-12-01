@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import base64
 import copy
+import hashlib
 import json
 import re
 import time
@@ -258,6 +259,22 @@ def call_model(client, parts: list, schema: dict) -> str:
     if not text:
         raise ValueError("risposta del modello priva di output_text")
     return text
+
+
+def input_fingerprint(corpus: Corpus, *, today: date, window_days: int) -> str:
+    """Impronta di tutto ciò che il modello vedrebbe: modello, prompt (contiene la data) e documenti.
+
+    Stessa impronta = stessa domanda a Gemini: si può riusare la risposta precedente.
+    Cambia se cambia anche un solo byte di una fonte, il giorno, il prompt o il modello.
+    """
+    digest = hashlib.sha256()
+    for chunk in (MODEL_ID, build_prompt(today, window_days)):
+        digest.update(chunk.encode("utf-8") + b"\0")
+    for doc in corpus.documents:
+        for chunk in (doc.source_key, doc.url, doc.kind, doc.mime_type, doc.text):
+            digest.update(chunk.encode("utf-8") + b"\0")
+        digest.update(doc.data + b"\0")
+    return digest.hexdigest()
 
 
 def extract(corpus: Corpus, *, today: date, window_days: int, client, log=print, sleep=time.sleep) -> Extraction:

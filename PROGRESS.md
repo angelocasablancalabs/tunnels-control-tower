@@ -10,6 +10,18 @@
 
 ### Update 2026-12-01 — cut-over v2 + binari per senso: IN PRODUZIONE
 
+- **Giri ogni ora, Gemini solo se le fonti cambiano (2026-12-01, solo locale, da pushare).** Richiesta:
+  un collega vuole dati più freschi senza consumare la chiave API dell'owner. Ogni giro calcola
+  un'impronta di quello che vedrebbe Gemini (modello, prompt con la data, ogni pagina/PDF/immagine): se è
+  uguale all'ultima run pubblicata di oggi, riusa la risposta salvata, nessuna chiamata API, e scrive uno
+  storico da ~2 kB con `reused_from`. Impronta verificata stabile su due scaricamenti reali di fila; prova
+  end-to-end senza API su fonti vere: stessi giorni dello snapshot pubblicato. In testata compare
+  "Prossimo: HH:MM" (lista `UPDATE_SLOTS` in `src/App.jsx`).
+  **Da fare dall'owner dopo il push:** su cron-job.org (job `8972878`) passare da `15 10,17 * * *` a
+  **ogni ora 07:15–19:15** (`15 7-19 * * *`, fuso Europe/Rome) e rinominare il job. Il primo giro di ogni
+  giorno chiama sempre Gemini (l'impronta contiene la data). Controllare nei primi giorni, nel log di
+  Actions, che i giri successivi stampino "Fonti invariate ... nessuna chiamata API".
+
 - **Linee di separazione della tabella (2026-12-01, solo locale, da pushare):** intestazione identica da
   ferma e bloccata in alto (linee e angoli spostati su un div interno: con `border-collapse` i bordi di una
   cella sticky restavano indietro); bordi laterali di ogni binario più marcati, linea centrale del binario
@@ -272,6 +284,21 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 ---
 
 ## 5. Last Session Notes
+
+### 2026-12-01 — Gemini solo se le fonti cambiano + "Prossimo aggiornamento"
+- Changed: `pipeline/extract.py` — `input_fingerprint` (sha256 di modello, prompt e documenti);
+  `pipeline/publish.py` — campi `input_fingerprint`/`reused_from` nello storico, `reusable_response` (solo
+  l'ultima run pubblicata del giorno, segue il rimando all'originale); `pipeline/__main__.py` —
+  `publish_reused`: riparsa la risposta salvata con `parse_events`, ricalcola lo snapshot con l'ora attuale,
+  storico leggero; impronta stampata anche nel dry-run; `src/App.jsx` — `UPDATE_SLOTS` e "Prossimo: HH:MM"
+  nel riquadro "Aggiornato" (va a capo come blocco unico se manca spazio); `tests/test_cli.py` — 5 test
+  nuovi; `deploy.yml` (solo commento), `README.md`, `AGENTS.md` §1.
+- Verified: `python -m pytest` → 89 passed; `npm run lint` → exit 0, nessun problema; `npm run build` → ok
+  (CSS 25.22 kB, JS 245.37 kB); dry-run reale due volte → stessa impronta `248c2d149f91ac62`; run reale con
+  storico temporaneo → "Fonti invariate ... nessuna chiamata API", 21 eventi, giorni identici a
+  `public/traffic_data.json`; browser a 375 e 800 px.
+- Debt touched: none (le regole di dispatch e le fonti non cambiano).
+- Blocked / needs decision: l'owner aggiorna gli orari su cron-job.org.
 
 ### 2026-12-01 — Linee di separazione della tabella desktop
 - Changed: `src/App.jsx` — righe di intestazione con linee/angoli sul div interno (stesso aspetto da ferma e da bloccata); bordi laterali dei binari più scuri; linea centrale IT→FR/FR→IT prolungata nell'intestazione; separatori da 3px tra colonna Data, gruppo Fréjus e gruppo Monte Bianco.

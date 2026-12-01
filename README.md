@@ -242,6 +242,15 @@ body: {"ref":"main"}
   still exists for manual use but CI no longer passes it.
 - First automatic run: 2026-11-30 10:15. The cron-job.org "test run" button was disabled in the
   embedded browser, so the first real dispatch is the one to verify (see `PROGRESS.md` §0).
+- **Hourly slots, Gemini only on change (2026-12-01).** Every run fingerprints what the model would see
+  (model ID, prompt with today's date, every downloaded page/PDF/image: `input_fingerprint` in
+  `pipeline/extract.py`). If it matches the latest *published* run of the same day, the pipeline re-parses
+  that run's saved model response instead of calling Gemini, rebuilds the snapshot with the current time and
+  writes a ~2 kB history record that points to the original (`reused_from`). Any doubt (different
+  fingerprint, new day, unreadable record) falls back to a normal Gemini call. This makes extra slots cheap:
+  the intended cron-job.org schedule is **every hour 07:15–19:15 Europe/Rome** (`15 7-19 * * *`), and the
+  dashboard header shows the next slot from the `UPDATE_SLOTS` list in `src/App.jsx`. Keep that list and the
+  cron-job.org job in sync.
 
 ### Data refresh in CI (pipeline v2)
 

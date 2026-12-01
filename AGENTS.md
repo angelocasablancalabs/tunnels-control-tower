@@ -18,7 +18,7 @@ Contract for AI coding agents working in **tunnels-control-tower**. Read this fi
 | Lint | `npm run lint` | ✅ passes (exit 0, zero problems) |
 | Analyze build output | `npm run preview` | ✅ |
 | Python env (per machine) | `python -m venv .venv` + `pip install -r requirements-dev.txt` | ✅ |
-| Test (pipeline v2 only) | `python -m pytest` | ✅ 84 passed (2026-12-01, after the v1 removal) |
+| Test (pipeline v2 only) | `python -m pytest` | ✅ 89 passed (2026-12-01, after the Gemini-only-on-change reuse) |
 | Pipeline v2, offline check | `python -m pipeline --dry-run` | ✅ network only, no API call |
 | Pipeline v2, full run (production data) | `python -m pipeline` → `public/traffic_data.json` + `data/history/` | requires `GEMINI_API_KEY` (§4.12) |
 | Frontend test / typecheck | **does not exist** | 🚫 do not claim frontend tests pass |

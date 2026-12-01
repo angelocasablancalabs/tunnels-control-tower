@@ -1,6 +1,8 @@
 """Comando della pipeline v2.
 
     python -m pipeline                      # run completa: raccolta + Gemini + pubblicazione
+                                            # (Gemini saltato se le fonti sono identiche
+                                            #  all'ultima run pubblicata oggi)
     python -m pipeline --dry-run            # solo raccolta fonti, nessuna chiamata API
     python -m pipeline --from-raw FILE      # ricalcola da una risposta salvata, senza API
 
@@ -18,10 +20,10 @@ from datetime import datetime
 from pathlib import Path
 
 from pipeline.derive import WINDOW_DAYS, build_snapshot
-from pipeline.extract import Extraction, extract, parse_events
+from pipeline.extract import Extraction, extract, input_fingerprint, parse_events
 from pipeline.ingest import ingest_all
 from pipeline.models import ROME
-from pipeline.publish import history_path, history_record, write_json_atomic, write_snapshot
+from pipeline.publish import history_path, history_record, reusable_response, write_json_atomic, write_snapshot
 from pipeline.sources import SOURCES
 
 DEFAULT_OUT = Path("public") / "traffic_data.json"
@@ -124,6 +126,35 @@ def run_from_raw(args, now) -> int:
     return 0
 
 
+def publish_reused(args, now, corpus, fingerprint, source_path, raw_text) -> int | None:
+    """Fonti identiche all'ultima run pubblicata oggi: stessa risposta, nessuna chiamata API.
+
+    Lo snapshot viene comunque ricalcolato con l'ora attuale, quindi "Aggiornato" dice
+    il vero: le fonti sono state ricontrollate adesso e non è cambiato nulla.
+    None = risposta salvata non più valida o non pubblicabile: si chiama Gemini.
+    """
+    try:
+        events, rejected = parse_events(raw_text)
+    except ValueError:
+        return None
+    extraction = Extraction(events=events, rejected=rejected, raw_text=raw_text)
+    if too_many_rejected(extraction):
+        return None
+    snapshot = build_snapshot(events, now, WINDOW_DAYS)
+    record_path = history_path(args.history_dir, snapshot)
+    record = history_record(snapshot, extraction, corpus.reports, True, fingerprint, reused_from=source_path.as_posix())
+    # Record leggero: eventi e risposta stanno già nella run originale (~2 kB invece di ~33 kB).
+    record.update(events=[], raw_response="")
+    if record_path != source_path:  # stesso minuto dell'originale: non sovrascriverlo
+        write_json_atomic(record_path, record)
+    _summary(snapshot, extraction)
+    print(f"   🗂️ storico: {record_path}")
+    size = write_snapshot(args.out, snapshot)
+    print(f"\n✅ Fonti invariate rispetto a {source_path.as_posix()}: eventi riusati, nessuna chiamata API. "
+          f"Scritto {args.out} ({size // 1024} kB).")
+    return 0
+
+
 def run(argv=None) -> int:
     _utf8_console()
     args = parse_args(argv)
@@ -151,9 +182,17 @@ def run(argv=None) -> int:
     if missing:
         print(f"\n❌ Nessuna fonte raggiunta per: {', '.join(missing)}. Snapshot non scritto.")
         return 1
+    fingerprint = input_fingerprint(corpus, today=now.date(), window_days=WINDOW_DAYS)
     if args.dry_run:
-        print("\n✅ Dry-run completato: nessuna chiamata API, nessun file scritto.")
+        print(f"\n🔑 Impronta fonti: {fingerprint[:16]}")
+        print("✅ Dry-run completato: nessuna chiamata API, nessun file scritto.")
         return 0
+
+    reusable = reusable_response(args.history_dir, fingerprint, now.date())
+    if reusable:
+        outcome = publish_reused(args, now, corpus, fingerprint, *reusable)
+        if outcome is not None:
+            return outcome
 
     from google import genai
 
@@ -172,7 +211,7 @@ def run(argv=None) -> int:
     snapshot = build_snapshot(extraction.events, now, WINDOW_DAYS)
     publish = not too_many_rejected(extraction)
     record_path = history_path(args.history_dir, snapshot)
-    write_json_atomic(record_path, history_record(snapshot, extraction, corpus.reports, publish))
+    write_json_atomic(record_path, history_record(snapshot, extraction, corpus.reports, publish, fingerprint))
     _summary(snapshot, extraction)
     print(f"   🗂️ storico: {record_path}")
 

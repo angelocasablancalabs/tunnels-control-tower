@@ -8,7 +8,8 @@ name: Scheduled Traffic Update & Pages Deploy
 # configure-pages v5, upload-pages-artifact v3, deploy-pages v4) no longer run.
 
 on:
-  # Unico scheduler: cron-job.org (workflow_dispatch alle 10:15 e 17:15 Europe/Rome).
+  # Unico scheduler: cron-job.org (workflow_dispatch ogni ora 07:15-19:15 Europe/Rome dal 2026-12-01;
+  # Gemini viene chiamato solo se le fonti sono cambiate rispetto all'ultima run pubblicata del giorno).
   # I cron di GitHub sono stati tolti il 2026-12-01: partivano con ore di ritardo e
   # causavano aggiornamenti extra.
   push:
