@@ -26,8 +26,10 @@
   nell'intestazione fissa (binario continuo tra i giorni), badge sopra il titolo, una riga per evento, stop
   tecnico senza bordo. La regola "cantieri solo nel testo" vale dal primo giro della pipeline dopo il merge
   (17:15 del 2026-12-01): **verificare** che il Monte Bianco (cantiere A5) torni verde con la nota nel testo.
-- I branch `feat/binari-per-senso` e `feat/rifiniture-binari` (locali e remoti) sono uniti e si possono
-  cancellare.
+- Pulizia branch (2026-12-01, PC Windows): cancellati in locale `feat/binari-per-senso`,
+  `feat/rifiniture-binari` e `backup/windows-2026-10-28` (commit `4c696b6` scartato). Sul remote la
+  cancellazione di `backend-v2` e dei due `feat/*` la fa l'owner (`git push origin --delete ...`).
+  Sul Mac: `git fetch --prune` e `git branch -d` degli stessi branch, se presenti.
 - **Nota dell'owner da tenere d'occhio:** i cantieri ora non colorano il binario perché di solito sono
   quasi ininfluenti per i 40-44t. Se in futuro un cantiere crea code vere (es. A5 a corsia unica con
   attese, scambi di carreggiata lunghi nelle ore di punta), valutare un'eccezione: per esempio colorare in
@@ -99,9 +101,8 @@
   `sys_platform == "win32"` marker, so macOS and CI are unaffected.
 - A local full run also needs `%USERPROFILE%\.config\tunnels-control-tower\secrets.env` (copy of
   `.env.example` with `GEMINI_API_KEY=`; the owner pastes the key). **Not yet created on this PC.**
-- Local branch `backup/windows-2026-10-28` (never pushed) keeps an unpushed October commit on the legacy
-  whitelist A/B scripts, discarded by the owner in favour of the macOS v2 work. Delete it when no longer
-  wanted: `git branch -D backup/windows-2026-10-28`.
+- Local branch `backup/windows-2026-10-28` (never pushed, legacy whitelist A/B scripts): deleted on
+  2026-12-01 at the owner's request.
 
 ### Roadmap of the backend rewrite
 
