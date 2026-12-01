@@ -1,22 +1,25 @@
 # PROGRESS.md — Baseline Audit, Technical Debt & Roadmap
 
 > Single source of truth for cross-session agent memory. **Read §0 first; append to §5 and rewrite §0 after finishing** (see `AGENTS.md` §7).
-> §0 updated: **2026-12-01** (Windows office PC: binari per senso + cut-over v2, branch) · Branch: `main` · Version: `0.0.0`
+> §0 updated: **2026-12-01** (Windows office PC: cut-over v2 in produzione, verificato) · Branch: `main` · Version: `0.0.0`
 > Last full audit: **2026-10-16** (§1-§2 baseline, kept for history; §1 rows annotated where the state has since changed).
 
 ---
 
 ## 0. Where we are / next steps (rewritten at the end of every session)
 
-### Update 2026-12-01 — cut-over v2 + binari per senso (branch `feat/binari-per-senso`, not merged)
+### Update 2026-12-01 — cut-over v2 + binari per senso: IN PRODUZIONE
 
-- Il branch contiene tre commit: pipeline schema 3 (fasce per senso), UI con binario doppio, **cut-over**
-  (`deploy.yml` lancia `pytest` + `python -m pipeline` e scrive `public/traffic_data.json`;
-  `shadow-v2.yml` e `public/traffic_data_v2.json` rimossi). Dettagli in §5. **Da rivedere e unire a `main`.**
-- **Subito dopo il merge:** avviare a mano *Actions → Scheduled Traffic Update & Pages Deploy → Run
-  workflow* (o aspettare il dispatch di cron-job.org). Fino a quel giro il sito legge l'ultimo file v1, che
-  non ha fasce orarie: i binari restano **grigi** ("fasce orarie non disponibili"), non verdi.
-  Verificare poi che la run sia verde e che `traffic_data.json` abbia `schema_version: 3`.
+- **Fatto e verificato.** Branch `feat/binari-per-senso` unito a `main` (merge `870020a`, conflitto
+  modify/delete su `public/traffic_data_v2.json` risolto confermando la cancellazione). Primo giro v2 in
+  produzione: dispatch cron-job.org delle 10:15, run `46614676236` di `deploy.yml` **success** (pytest +
+  pipeline + deploy in ~3,5 min); commit del bot `f646c09` con `public/traffic_data.json` (`schema_version: 3`,
+  22 eventi) e `data/history/2026-12-01/1015.json`; il file pubblicato su GitHub Pages coincide e il sito
+  mostra il binario doppio colorato.
+- **Da controllare nei prossimi giorni:** che i giri delle 10:15 e 17:15 restino verdi (Actions); che i due
+  cron GitHub di paracadute, se partono in ritardo, saltino la chiamata Gemini quando i dati hanno meno di
+  100 minuti; che le fasce per senso corrispondano alle fonti (confronto a campione con SITAF/SFTRF/ATMB).
+- Il branch `feat/binari-per-senso` (locale e remoto) è unito e si può cancellare.
 - Decisioni dell'owner (2026-11-30/12-01): il binario misura il **corridoio** (traforo + arterie A32/A43,
   A40/A5); rosso = nessun transito 40-44t, giallo ocra = passa, ocra tratteggiato = deviazione da verificare;
   svincoli solo testo; stop tecnici sul binario da 45 minuti inclusi; layout fisso (sinistra IT→FR ↑,
@@ -94,7 +97,7 @@
 - [x] **Phase 2** — ingestion, structured Gemini extraction, atomic publishing + history (`ingest.py`,
   `extract.py`, `publish.py`, `__main__.py`); secrets outside the repo.
 - [x] **Phase 3** — shadow workflow in CI + automatic v1/v2 comparison (`compare.py`, `shadow-v2.yml`).
-- [~] **Phase 4 — cut-over (ASK FIRST).** *Approvato e fatto sul branch `feat/binari-per-senso` (2026-12-01); rimozione file v1 ancora da fare.* After some days of shadow data, the owner decides whether v2
+- [~] **Phase 4 — cut-over (ASK FIRST).** *Fatto e in produzione dal 2026-12-01 (merge `870020a`, primo giro v2 verde alle 10:15); rimozione file v1 ancora da fare.* After some days of shadow data, the owner decides whether v2
   becomes production. Then: `deploy.yml` runs `python -m pipeline` writing `public/traffic_data.json`;
   remove `fetch_traffic.py`, `check_freshness.py`, `fetch_traffic_whitelist.py`, `compare_runs.py`,
   `auto_runner.py`, root `traffic_data_whitelist.json`, `shadow-v2.yml`; remove or keep the four GitHub
@@ -247,6 +250,17 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 ---
 
 ## 5. Last Session Notes
+
+### 2026-12-01 — Cut-over verificato in produzione
+
+- **Changed:** `PROGRESS.md` — §0 riscritto con l'esito del merge e del primo giro v2; roadmap fase 4
+  aggiornata. Fuori dai file: merge di `feat/binari-per-senso` su `main` (`870020a`, push dell'owner).
+- **Verified:** su `main` prima del push: `python -m pytest` → 86 passed; `npm run lint` → exit 0; `npm run
+  build` → exit 0. In produzione: run push `46603929852` success (solo rebuild), run dispatch
+  `46614676236` success; `traffic_data.json` pubblicato con `schema_version: 3`; sito controllato nel browser.
+- **Debt touched:** roadmap fase 4 (cut-over in produzione).
+- **Blocked / needs decision:** rimozione dei file v1 dopo qualche giorno (ASK FIRST); cancellazione del
+  branch unito.
 
 ### 2026-12-01 — Cut-over: pipeline v2 in produzione (branch `feat/binari-per-senso`)
 
