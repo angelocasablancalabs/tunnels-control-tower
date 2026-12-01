@@ -14,7 +14,7 @@
   ferma e bloccata in alto (linee e angoli spostati su un div interno: con `border-collapse` i bordi di una
   cella sticky restavano indietro); bordi laterali di ogni binario più marcati, linea centrale del binario
   prolungata nell'intestazione, separatori spessi tra Data | Fréjus | Monte Bianco. Il bordo destro del
-  binario più scuro vale anche nelle card mobile.
+  binario più scuro vale solo da desktop (breakpoint `md`); nelle card mobile resta chiaro come prima.
 
 - **Fatto e verificato.** Branch `feat/binari-per-senso` unito a `main` (merge `870020a`, conflitto
   modify/delete su `public/traffic_data_v2.json` risolto confermando la cancellazione). Primo giro v2 in
@@ -276,6 +276,7 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 ### 2026-12-01 — Linee di separazione della tabella desktop
 - Changed: `src/App.jsx` — righe di intestazione con linee/angoli sul div interno (stesso aspetto da ferma e da bloccata); bordi laterali dei binari più scuri; linea centrale IT→FR/FR→IT prolungata nell'intestazione; separatori da 3px tra colonna Data, gruppo Fréjus e gruppo Monte Bianco.
 - Verified: `npm run lint` → exit 0, zero problemi; `npm run build` → ok (CSS 25.05 kB, JS 244.85 kB); browser 1340px: linee di intestazione e corpo allineate al pixel, nei due stati.
+- Follow-up: bordo destro scuro del binario limitato al desktop (`md`), card mobile invariate; verificato con i colori calcolati a 375px e a 967px.
 - Debt touched: none
 - Blocked / needs decision: none
 

@@ -238,7 +238,7 @@ const TimelineRibbon = ({ day, corridorKey }) => {
   const railBg = hasTimeline ? 'bg-emerald-200' : 'bg-slate-200';
 
   return (
-    <div className="flex flex-col w-14 sm:w-16 self-stretch border-r border-slate-400 shrink-0 select-none">
+    <div className="flex flex-col w-14 sm:w-16 self-stretch border-r border-slate-200 md:border-slate-400 shrink-0 select-none">
       <div className="relative flex-1 flex gap-px bg-white">
         {RAIL_DIRECTIONS.map(({ key, name }) => (
           <div
