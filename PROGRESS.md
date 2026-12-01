@@ -1,7 +1,7 @@
 # PROGRESS.md — Baseline Audit, Technical Debt & Roadmap
 
 > Single source of truth for cross-session agent memory. **Read §0 first; append to §5 and rewrite §0 after finishing** (see `AGENTS.md` §7).
-> §0 updated: **2026-12-01** (Windows office PC: cut-over v2 in produzione, verificato) · Branch: `main` · Version: `0.0.0`
+> §0 updated: **2026-12-01** (Windows office PC: cut-over v2 + rifiniture binario in produzione) · Branch: `main` · Version: `0.0.0`
 > Last full audit: **2026-10-16** (§1-§2 baseline, kept for history; §1 rows annotated where the state has since changed).
 
 ---
@@ -19,10 +19,13 @@
 - **Da controllare nei prossimi giorni:** che i giri delle 10:15 e 17:15 restino verdi (Actions); che i due
   cron GitHub di paracadute, se partono in ritardo, saltino la chiamata Gemini quando i dati hanno meno di
   100 minuti; che le fasce per senso corrispondano alle fonti (confronto a campione con SITAF/SFTRF/ATMB).
-- Il branch `feat/binari-per-senso` (locale e remoto) è unito e si può cancellare.
-- **Rifiniture 2026-12-01 (branch `feat/rifiniture-binari`, da rivedere e unire):** direzioni una sola
-  volta nell'intestazione fissa (binario continuo tra i giorni), cantieri solo nel testo (binario verde),
-  badge sopra il titolo, una riga per evento, stop tecnico senza bordo. Dettagli in §5.
+- **Rifiniture 2026-12-01: IN PRODUZIONE.** Branch `feat/rifiniture-binari` unito (merge `5811d61`, push
+  dell'owner), run di deploy `46630875051` success, sito controllato: direzioni una sola volta
+  nell'intestazione fissa (binario continuo tra i giorni), badge sopra il titolo, una riga per evento, stop
+  tecnico senza bordo. La regola "cantieri solo nel testo" vale dal primo giro della pipeline dopo il merge
+  (17:15 del 2026-12-01): **verificare** che il Monte Bianco (cantiere A5) torni verde con la nota nel testo.
+- I branch `feat/binari-per-senso` e `feat/rifiniture-binari` (locali e remoti) sono uniti e si possono
+  cancellare.
 - **Nota dell'owner da tenere d'occhio:** i cantieri ora non colorano il binario perché di solito sono
   quasi ininfluenti per i 40-44t. Se in futuro un cantiere crea code vere (es. A5 a corsia unica con
   attese, scambi di carreggiata lunghi nelle ore di punta), valutare un'eccezione: per esempio colorare in
@@ -277,7 +280,7 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
   800 e 375 px: etichette allineate ai binari (misurate, stesso bordo sinistro e 64 px), rosso continuo
   tra i giorni, Monte Bianco verde, nessun errore in console.
 - **Debt touched:** none
-- **Blocked / needs decision:** merge su `main` dopo revisione dell'owner.
+- **Blocked / needs decision:** none (unito su `main` con merge `5811d61`, deploy success).
 
 ### 2026-12-01 — Cut-over verificato in produzione
 
