@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "generated_at": "2026-12-03T19:16:01.847052+01:00",
+  "model": "gemini-3.8-flash",
+  "attempts": 0,
+  "published": true,
+  "input_fingerprint": "b127c5bf43be7b704a377016b326b513e83ed31d81d3add8645c9516b56009ef",
+  "reused_from": "data/history/2026-12-03/1816.json",
+  "sources": [
+    {
+      "key": "sftrf_t4",
+      "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+      "ok": true,
+      "text_chars": 3884,
+      "pdf_count": 0,
+      "notes": []
+    },
+    {
+      "key": "sftrf_a43",
+      "url": "https://www.sftrf.fr/autoroute/travaux-et-fermetures/",
+      "ok": true,
+      "text_chars": 438,
+      "pdf_count": 0,
+      "notes": []
+    },
+    {
+      "key": "sitaf_t4",
+      "url": "https://www.sitaf.it/chiusure-programmate/",
+      "ok": true,
+      "text_chars": 0,
+      "pdf_count": 1,
+      "notes": []
+    },
+    {
+      "key": "sitaf_a32",
+      "url": "https://www.sitaf.it/chiusure-programmate-a32/",
+      "ok": true,
+      "text_chars": 0,
+      "pdf_count": 2,
+      "notes": []
+    },
+    {
+      "key": "tmb_geie",
+      "url": "https://www.tunnelmb.net/it-IT/interruzioni-e-previsioni",
+      "ok": true,
+      "text_chars": 0,
+      "pdf_count": 2,
+      "notes": [
+        "PDF di un anno precedente ignorato: https://www.tunnelmb.net/public/files/48621/2025-chiusureprogrammate.pdf"
+      ]
+    },
+    {
+      "key": "atmb",
+      "url": "https://www.atmb.com/info-trafic-a40-rn205/calendrier-des-nuits-de-fermeture-sur-la40-et-la-rn205/",
+      "ok": true,
+      "text_chars": 5902,
+      "pdf_count": 0,
+      "notes": []
+    },
+    {
+      "key": "sav_a5",
+      "url": "https://www.sav-a5.it/chiusure-programmate/",
+      "ok": true,
+      "text_chars": 1909,
+      "pdf_count": 0,
+      "notes": []
+    },
+    {
+      "key": "rav_a5",
+      "url": "https://www.ravspa.it/news",
+      "ok": true,
+      "text_chars": 0,
+      "pdf_count": 0,
+      "notes": [
+        "immagine acquisita 57 kB dalla news: 27 Novembre 2026 Pianificazione dei cantieri di durata superiore ai 5 giorni / Planning of"
+      ]
+    }
+  ],
+  "events": [],
+  "rejected": [],
+  "unverified_quotes": [],
+  "raw_response": ""
+}
