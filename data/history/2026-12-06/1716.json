@@ -1,0 +1,464 @@
+{
+  "schema_version": 3,
+  "generated_at": "2026-12-06T17:16:07.275903+01:00",
+  "model": "gemini-3.8-flash",
+  "attempts": 1,
+  "published": true,
+  "input_fingerprint": "79414e35e8bd971e397fcb0de0415603fa8e9dedb205fb9a086a5a286285a0b9",
+  "reused_from": "",
+  "sources": [
+    {
+      "key": "sftrf_t4",
+      "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+      "ok": true,
+      "text_chars": 3828,
+      "pdf_count": 0,
+      "notes": []
+    },
+    {
+      "key": "sftrf_a43",
+      "url": "https://www.sftrf.fr/autoroute/travaux-et-fermetures/",
+      "ok": true,
+      "text_chars": 382,
+      "pdf_count": 0,
+      "notes": []
+    },
+    {
+      "key": "sitaf_t4",
+      "url": "https://www.sitaf.it/chiusure-programmate/",
+      "ok": true,
+      "text_chars": 0,
+      "pdf_count": 1,
+      "notes": []
+    },
+    {
+      "key": "sitaf_a32",
+      "url": "https://www.sitaf.it/chiusure-programmate-a32/",
+      "ok": true,
+      "text_chars": 0,
+      "pdf_count": 2,
+      "notes": []
+    },
+    {
+      "key": "tmb_geie",
+      "url": "https://www.tunnelmb.net/it-IT/interruzioni-e-previsioni",
+      "ok": true,
+      "text_chars": 0,
+      "pdf_count": 2,
+      "notes": [
+        "PDF di un anno precedente ignorato: https://www.tunnelmb.net/public/files/48621/2025-chiusureprogrammate.pdf"
+      ]
+    },
+    {
+      "key": "atmb",
+      "url": "https://www.atmb.com/info-trafic-a40-rn205/calendrier-des-nuits-de-fermeture-sur-la40-et-la-rn205/",
+      "ok": true,
+      "text_chars": 6200,
+      "pdf_count": 0,
+      "notes": []
+    },
+    {
+      "key": "sav_a5",
+      "url": "https://www.sav-a5.it/chiusure-programmate/",
+      "ok": true,
+      "text_chars": 1909,
+      "pdf_count": 0,
+      "notes": []
+    },
+    {
+      "key": "rav_a5",
+      "url": "https://www.ravspa.it/news",
+      "ok": true,
+      "text_chars": 0,
+      "pdf_count": 0,
+      "notes": [
+        "immagine acquisita 90 kB dalla news: 4 Dicembre 2026 Pianificazione dei cantieri di durata superiore ai 5 giorni / Planning of "
+      ]
+    }
+  ],
+  "events": [
+    {
+      "corridor": "monte_bianco",
+      "location": "A5 Aosta-Monte Bianco, km 110+900 - 112+700",
+      "direction": "IT_FR",
+      "kind": "CANTIERE",
+      "start": "2026-12-04T05:30:00+01:00",
+      "end": "2026-12-23T18:00:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Cantiere con chiusura di corsia per gestione criticità parete rocciosa al km 125.740",
+      "source": {
+        "url": "https://www.ravspa.it/news/pianificazione-dei-cantieri-di-durata-superiore-ai-5-giorni-planning-of-worksites-lasting-more-than-5-days",
+        "quote": "A5 Aosta - Monte Bianco | D | su tratto | su tratto | 110+900 | 112+700 | R1 | D | 2- | 04/12/2026 | 5:30 | 23/12/2026 | 18:00 | ALTRE CAUSE",
+        "operator": "RAV"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "43a97c65bd6b"
+    },
+    {
+      "corridor": "monte_bianco",
+      "location": "A5 Aosta-Monte Bianco, km 116+900 - 120+250",
+      "direction": "IT_FR",
+      "kind": "CANTIERE",
+      "start": "2026-12-04T05:30:00+01:00",
+      "end": "2026-12-23T18:00:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Cantiere con chiusura di corsia per gestione criticità parete rocciosa al km 125.740",
+      "source": {
+        "url": "https://www.ravspa.it/news/pianificazione-dei-cantieri-di-durata-superiore-ai-5-giorni-planning-of-worksites-lasting-more-than-5-days",
+        "quote": "A5 Aosta - Monte Bianco | D | su tratto | su tratto | 116+900 | 120+250 | R1 | D | 2- | 04/12/2026 | 5:30 | 23/12/2026 | 18:00 | ALTRE CAUSE",
+        "operator": "RAV"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "6a51cf4a1cf4"
+    },
+    {
+      "corridor": "monte_bianco",
+      "location": "A5 Aosta-Monte Bianco, km 121+650 - 125+700",
+      "direction": "IT_FR",
+      "kind": "CANTIERE",
+      "start": "2026-12-04T05:30:00+01:00",
+      "end": "2026-12-23T18:00:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Cantiere con chiusura di corsia per gestione criticità parete rocciosa al km 125.740",
+      "source": {
+        "url": "https://www.ravspa.it/news/pianificazione-dei-cantieri-di-durata-superiore-ai-5-giorni-planning-of-worksites-lasting-more-than-5-days",
+        "quote": "A5 Aosta - Monte Bianco | D | su tratto | su tratto | 121+650 | 125+700 | R1 | D | -1 | 04/12/2026 | 5:30 | 23/12/2026 | 18:00 | ALTRE CAUSE",
+        "operator": "RAV"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "a755c9d97788"
+    },
+    {
+      "corridor": "monte_bianco",
+      "location": "A5 Aosta-Monte Bianco, km 128+940 - 130+950",
+      "direction": "IT_FR",
+      "kind": "CANTIERE",
+      "start": "2026-12-04T05:30:00+01:00",
+      "end": "2026-12-23T18:00:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Cantiere con chiusura di corsia per gestione criticità parete rocciosa al km 125.740",
+      "source": {
+        "url": "https://www.ravspa.it/news/pianificazione-dei-cantieri-di-durata-superiore-ai-5-giorni-planning-of-worksites-lasting-more-than-5-days",
+        "quote": "A5 Aosta - Monte Bianco | D | su tratto | su tratto | 128+940 | 130+950 | R1 | D | 2- | 04/12/2026 | 5:30 | 23/12/2026 | 18:00 | ALTRE CAUSE",
+        "operator": "RAV"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "0bfa538ca7a7"
+    },
+    {
+      "corridor": "monte_bianco",
+      "location": "A5 Aosta-Monte Bianco, km 132+200 - 120+200",
+      "direction": "FR_IT",
+      "kind": "CANTIERE",
+      "start": "2026-12-04T06:00:00+01:00",
+      "end": "2026-12-23T18:00:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Cantiere con chiusura di corsia per gestione criticità parete rocciosa al km 125.740",
+      "source": {
+        "url": "https://www.ravspa.it/news/pianificazione-dei-cantieri-di-durata-superiore-ai-5-giorni-planning-of-worksites-lasting-more-than-5-days",
+        "quote": "A5 Aosta - Monte Bianco | S | su tratto | su tratto | 132+200 | 120+200 | R1 | S | 2- | 04/12/2026 | 6:00 | 23/12/2026 | 18:00 | ALTRE CAUSE",
+        "operator": "RAV"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "f89d77efdc56"
+    },
+    {
+      "corridor": "frejus",
+      "location": "Traforo del Fréjus T4",
+      "direction": "FR_IT",
+      "kind": "MICRO_STOP",
+      "start": "2026-12-07T22:30:00+01:00",
+      "end": "2026-12-07T23:15:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Fermo tecnico per posa cantiere e operazioni di balisage",
+      "source": {
+        "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+        "quote": "Lundi 7 décembre\nLe soir France → Italie\n22h30 – 23h15",
+        "operator": "SFTRF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "b5f6bb4db4dc"
+    },
+    {
+      "corridor": "frejus",
+      "location": "Traforo del Fréjus T4",
+      "direction": "FR_IT",
+      "kind": "MICRO_STOP",
+      "start": "2026-12-08T04:30:00+01:00",
+      "end": "2026-12-08T05:15:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Fermo tecnico per rimozione cantiere e operazioni di balisage",
+      "source": {
+        "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+        "quote": "Mardi 8 décembre\nLe matin · France → Italie\n04h30 – 05h15",
+        "operator": "SFTRF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "a898082097de"
+    },
+    {
+      "corridor": "frejus",
+      "location": "Traforo del Fréjus T4",
+      "direction": "FR_IT",
+      "kind": "MICRO_STOP",
+      "start": "2026-12-08T22:30:00+01:00",
+      "end": "2026-12-08T23:15:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Fermo tecnico per posa cantiere e operazioni di balisage",
+      "source": {
+        "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+        "quote": "Mardi 8 décembre\nLe soir · France → Italie\n22h30 – 23h15",
+        "operator": "SFTRF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "cdc7d061b23e"
+    },
+    {
+      "corridor": "frejus",
+      "location": "Traforo del Fréjus T4",
+      "direction": "FR_IT",
+      "kind": "MICRO_STOP",
+      "start": "2026-12-09T04:30:00+01:00",
+      "end": "2026-12-09T05:15:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Fermo tecnico per rimozione cantiere e operazioni di balisage",
+      "source": {
+        "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+        "quote": "Mercredi 9 décembre\nLe matin · France → Italie\n04h30 – 05h15",
+        "operator": "SFTRF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "db0a873ee686"
+    },
+    {
+      "corridor": "frejus",
+      "location": "Traforo del Fréjus T4",
+      "direction": "FR_IT",
+      "kind": "MICRO_STOP",
+      "start": "2026-12-09T22:30:00+01:00",
+      "end": "2026-12-09T23:15:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Fermo tecnico per posa cantiere e operazioni di balisage",
+      "source": {
+        "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+        "quote": "Mercredi 9 décembre\nLe soir · France → Italie\n22h30 – 23h15",
+        "operator": "SFTRF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "088725fc9333"
+    },
+    {
+      "corridor": "frejus",
+      "location": "Traforo del Fréjus T4",
+      "direction": "FR_IT",
+      "kind": "MICRO_STOP",
+      "start": "2026-12-10T04:30:00+01:00",
+      "end": "2026-12-10T05:15:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Fermo tecnico per rimozione cantiere e operazioni di balisage",
+      "source": {
+        "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+        "quote": "Jeudi 10 décembre\nLe matin · France → Italie\n04h30 – 05h15",
+        "operator": "SFTRF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "0ba21ca6ef04"
+    },
+    {
+      "corridor": "frejus",
+      "location": "Traforo del Fréjus T4",
+      "direction": "ENTRAMBE",
+      "kind": "CHIUSURA",
+      "start": "2026-12-10T23:00:00+01:00",
+      "end": "2026-12-11T06:00:00+01:00",
+      "hgv_detour": "ASSENTE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Chiusura totale notturna del Traforo del Fréjus",
+      "source": {
+        "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+        "quote": "Fermeture du tunnel du Fréjus dans les deux sens de circulation :\nDu jeudi 10 décembre 23h00 au vendredi 11 décembre 6h00.",
+        "operator": "SFTRF"
+      },
+      "impact": "BLOCCO_TOTALE",
+      "id": "7895b0a0b988"
+    },
+    {
+      "corridor": "frejus",
+      "location": "Traforo del Fréjus T4",
+      "direction": "FR_IT",
+      "kind": "MICRO_STOP",
+      "start": "2026-12-11T22:30:00+01:00",
+      "end": "2026-12-11T23:15:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Fermo tecnico per posa cantiere e operazioni di balisage",
+      "source": {
+        "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+        "quote": "Vendredi 11 décembre\nLe soir · France → Italie\n22h30 – 23h15",
+        "operator": "SFTRF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "e917603479ee"
+    },
+    {
+      "corridor": "frejus",
+      "location": "Traforo del Fréjus T4",
+      "direction": "FR_IT",
+      "kind": "MICRO_STOP",
+      "start": "2026-12-12T04:30:00+01:00",
+      "end": "2026-12-12T05:15:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Fermo tecnico per rimozione cantiere e operazioni di balisage",
+      "source": {
+        "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+        "quote": "Samedi 12 décembre\nLe matin · France → Italie\n04h30 – 05h15",
+        "operator": "SFTRF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "2d5f067fa840"
+    },
+    {
+      "corridor": "frejus",
+      "location": "A32 svincolo di Susa bretella di collegamento",
+      "direction": "ENTRAMBE",
+      "kind": "CHIUSURA_SVINCOLO",
+      "start": "2026-12-14T22:30:00+01:00",
+      "end": "2026-12-15T05:30:00+01:00",
+      "hgv_detour": "NON_INDICATA",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Chiusura notturna svincolo di Susa bretella di collegamento in direzione SS 24",
+      "source": {
+        "url": "https://www.sitaf.it/wp-content/uploads/2026/11/Chiusure-dicembre.pdf",
+        "quote": "svincolo di SUSA bretella di collegamento in \ndirezione SS 24 | 51 | X | X | X | 22:30 | 05:30",
+        "operator": "SITAF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "bb3ae6525bb6"
+    },
+    {
+      "corridor": "frejus",
+      "location": "Traforo del Fréjus T4",
+      "direction": "FR_IT",
+      "kind": "MICRO_STOP",
+      "start": "2026-12-14T22:30:00+01:00",
+      "end": "2026-12-14T23:15:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Fermo tecnico per posa cantiere e operazioni di balisage",
+      "source": {
+        "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+        "quote": "Lundi 14 décembre\nLe soir · France → Italie\n22h30 – 23h15",
+        "operator": "SFTRF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "e55a9fb4c3c4"
+    },
+    {
+      "corridor": "frejus",
+      "location": "Traforo del Fréjus T4",
+      "direction": "FR_IT",
+      "kind": "MICRO_STOP",
+      "start": "2026-12-15T04:30:00+01:00",
+      "end": "2026-12-15T05:15:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Fermo tecnico per rimozione cantiere e operazioni di balisage",
+      "source": {
+        "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+        "quote": "Mardi 15 décembre\nLe matin · France → Italie\n04h30 – 05h15",
+        "operator": "SFTRF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "0bfd420a7fa7"
+    },
+    {
+      "corridor": "frejus",
+      "location": "A32 svincolo di Susa bretella di collegamento",
+      "direction": "ENTRAMBE",
+      "kind": "CHIUSURA_SVINCOLO",
+      "start": "2026-12-15T22:30:00+01:00",
+      "end": "2026-12-16T05:30:00+01:00",
+      "hgv_detour": "NON_INDICATA",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Chiusura notturna svincolo di Susa bretella di collegamento in direzione SS 24",
+      "source": {
+        "url": "https://www.sitaf.it/wp-content/uploads/2026/11/Chiusure-dicembre.pdf",
+        "quote": "svincolo di SUSA bretella di collegamento in \ndirezione SS 24 | 51 | X | X | X | 22:30 | 05:30",
+        "operator": "SITAF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "9a4fbcb85e94"
+    },
+    {
+      "corridor": "frejus",
+      "location": "Traforo del Fréjus T4",
+      "direction": "FR_IT",
+      "kind": "MICRO_STOP",
+      "start": "2026-12-15T22:30:00+01:00",
+      "end": "2026-12-15T23:15:00+01:00",
+      "hgv_detour": "NON_APPLICABILE",
+      "detour_road": null,
+      "delay_min": null,
+      "delay_max": null,
+      "description": "Fermo tecnico per posa cantiere e operazioni di balisage",
+      "source": {
+        "url": "https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/",
+        "quote": "Mardi 15 décembre\nLe soir · France → Italie\n22h30 – 23h15",
+        "operator": "SFTRF"
+      },
+      "impact": "RESTRIZIONE",
+      "id": "e56945f8f06a"
+    }
+  ],
+  "rejected": [],
+  "unverified_quotes": [],
+  "raw_response": "{\n  \"events\": [\n    {\n      \"corridor\": \"monte_bianco\",\n      \"location\": \"A5 Aosta-Monte Bianco, km 110+900 - 112+700\",\n      \"direction\": \"IT_FR\",\n      \"kind\": \"CANTIERE\",\n      \"start\": \"2026-12-04T05:30\",\n      \"end\": \"2026-12-23T18:00\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Cantiere con chiusura di corsia per gestione criticità parete rocciosa al km 125.740\",\n      \"source\": {\n        \"url\": \"https://www.ravspa.it/news/pianificazione-dei-cantieri-di-durata-superiore-ai-5-giorni-planning-of-worksites-lasting-more-than-5-days\",\n        \"quote\": \"A5 Aosta - Monte Bianco | D | su tratto | su tratto | 110+900 | 112+700 | R1 | D | 2- | 04/12/2026 | 5:30 | 23/12/2026 | 18:00 | ALTRE CAUSE\"\n      }\n    },\n    {\n      \"corridor\": \"monte_bianco\",\n      \"location\": \"A5 Aosta-Monte Bianco, km 116+900 - 120+250\",\n      \"direction\": \"IT_FR\",\n      \"kind\": \"CANTIERE\",\n      \"start\": \"2026-12-04T05:30\",\n      \"end\": \"2026-12-23T18:00\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Cantiere con chiusura di corsia per gestione criticità parete rocciosa al km 125.740\",\n      \"source\": {\n        \"url\": \"https://www.ravspa.it/news/pianificazione-dei-cantieri-di-durata-superiore-ai-5-giorni-planning-of-worksites-lasting-more-than-5-days\",\n        \"quote\": \"A5 Aosta - Monte Bianco | D | su tratto | su tratto | 116+900 | 120+250 | R1 | D | 2- | 04/12/2026 | 5:30 | 23/12/2026 | 18:00 | ALTRE CAUSE\"\n      }\n    },\n    {\n      \"corridor\": \"monte_bianco\",\n      \"location\": \"A5 Aosta-Monte Bianco, km 121+650 - 125+700\",\n      \"direction\": \"IT_FR\",\n      \"kind\": \"CANTIERE\",\n      \"start\": \"2026-12-04T05:30\",\n      \"end\": \"2026-12-23T18:00\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Cantiere con chiusura di corsia per gestione criticità parete rocciosa al km 125.740\",\n      \"source\": {\n        \"url\": \"https://www.ravspa.it/news/pianificazione-dei-cantieri-di-durata-superiore-ai-5-giorni-planning-of-worksites-lasting-more-than-5-days\",\n        \"quote\": \"A5 Aosta - Monte Bianco | D | su tratto | su tratto | 121+650 | 125+700 | R1 | D | -1 | 04/12/2026 | 5:30 | 23/12/2026 | 18:00 | ALTRE CAUSE\"\n      }\n    },\n    {\n      \"corridor\": \"monte_bianco\",\n      \"location\": \"A5 Aosta-Monte Bianco, km 128+940 - 130+950\",\n      \"direction\": \"IT_FR\",\n      \"kind\": \"CANTIERE\",\n      \"start\": \"2026-12-04T05:30\",\n      \"end\": \"2026-12-23T18:00\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Cantiere con chiusura di corsia per gestione criticità parete rocciosa al km 125.740\",\n      \"source\": {\n        \"url\": \"https://www.ravspa.it/news/pianificazione-dei-cantieri-di-durata-superiore-ai-5-giorni-planning-of-worksites-lasting-more-than-5-days\",\n        \"quote\": \"A5 Aosta - Monte Bianco | D | su tratto | su tratto | 128+940 | 130+950 | R1 | D | 2- | 04/12/2026 | 5:30 | 23/12/2026 | 18:00 | ALTRE CAUSE\"\n      }\n    },\n    {\n      \"corridor\": \"monte_bianco\",\n      \"location\": \"A5 Aosta-Monte Bianco, km 132+200 - 120+200\",\n      \"direction\": \"FR_IT\",\n      \"kind\": \"CANTIERE\",\n      \"start\": \"2026-12-04T06:00\",\n      \"end\": \"2026-12-23T18:00\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Cantiere con chiusura di corsia per gestione criticità parete rocciosa al km 125.740\",\n      \"source\": {\n        \"url\": \"https://www.ravspa.it/news/pianificazione-dei-cantieri-di-durata-superiore-ai-5-giorni-planning-of-worksites-lasting-more-than-5-days\",\n        \"quote\": \"A5 Aosta - Monte Bianco | S | su tratto | su tratto | 132+200 | 120+200 | R1 | S | 2- | 04/12/2026 | 6:00 | 23/12/2026 | 18:00 | ALTRE CAUSE\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"Traforo del Fréjus T4\",\n      \"direction\": \"FR_IT\",\n      \"kind\": \"MICRO_STOP\",\n      \"start\": \"2026-12-07T22:30\",\n      \"end\": \"2026-12-07T23:15\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Fermo tecnico per posa cantiere e operazioni di balisage\",\n      \"source\": {\n        \"url\": \"https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/\",\n        \"quote\": \"Lundi 7 décembre\\nLe soir France → Italie\\n22h30 – 23h15\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"Traforo del Fréjus T4\",\n      \"direction\": \"FR_IT\",\n      \"kind\": \"MICRO_STOP\",\n      \"start\": \"2026-12-08T04:30\",\n      \"end\": \"2026-12-08T05:15\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Fermo tecnico per rimozione cantiere e operazioni di balisage\",\n      \"source\": {\n        \"url\": \"https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/\",\n        \"quote\": \"Mardi 8 décembre\\nLe matin · France → Italie\\n04h30 – 05h15\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"Traforo del Fréjus T4\",\n      \"direction\": \"FR_IT\",\n      \"kind\": \"MICRO_STOP\",\n      \"start\": \"2026-12-08T22:30\",\n      \"end\": \"2026-12-08T23:15\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Fermo tecnico per posa cantiere e operazioni di balisage\",\n      \"source\": {\n        \"url\": \"https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/\",\n        \"quote\": \"Mardi 8 décembre\\nLe soir · France → Italie\\n22h30 – 23h15\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"Traforo del Fréjus T4\",\n      \"direction\": \"FR_IT\",\n      \"kind\": \"MICRO_STOP\",\n      \"start\": \"2026-12-09T04:30\",\n      \"end\": \"2026-12-09T05:15\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Fermo tecnico per rimozione cantiere e operazioni di balisage\",\n      \"source\": {\n        \"url\": \"https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/\",\n        \"quote\": \"Mercredi 9 décembre\\nLe matin · France → Italie\\n04h30 – 05h15\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"Traforo del Fréjus T4\",\n      \"direction\": \"FR_IT\",\n      \"kind\": \"MICRO_STOP\",\n      \"start\": \"2026-12-09T22:30\",\n      \"end\": \"2026-12-09T23:15\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Fermo tecnico per posa cantiere e operazioni di balisage\",\n      \"source\": {\n        \"url\": \"https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/\",\n        \"quote\": \"Mercredi 9 décembre\\nLe soir · France → Italie\\n22h30 – 23h15\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"Traforo del Fréjus T4\",\n      \"direction\": \"FR_IT\",\n      \"kind\": \"MICRO_STOP\",\n      \"start\": \"2026-12-10T04:30\",\n      \"end\": \"2026-12-10T05:15\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Fermo tecnico per rimozione cantiere e operazioni di balisage\",\n      \"source\": {\n        \"url\": \"https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/\",\n        \"quote\": \"Jeudi 10 décembre\\nLe matin · France → Italie\\n04h30 – 05h15\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"Traforo del Fréjus T4\",\n      \"direction\": \"ENTRAMBE\",\n      \"kind\": \"CHIUSURA\",\n      \"start\": \"2026-12-10T23:00\",\n      \"end\": \"2026-12-11T06:00\",\n      \"hgv_detour\": \"ASSENTE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Chiusura totale notturna del Traforo del Fréjus\",\n      \"source\": {\n        \"url\": \"https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/\",\n        \"quote\": \"Fermeture du tunnel du Fréjus dans les deux sens de circulation :\\nDu jeudi 10 décembre 23h00 au vendredi 11 décembre 6h00.\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"Traforo del Fréjus T4\",\n      \"direction\": \"FR_IT\",\n      \"kind\": \"MICRO_STOP\",\n      \"start\": \"2026-12-11T22:30\",\n      \"end\": \"2026-12-11T23:15\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Fermo tecnico per posa cantiere e operazioni di balisage\",\n      \"source\": {\n        \"url\": \"https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/\",\n        \"quote\": \"Vendredi 11 décembre\\nLe soir · France → Italie\\n22h30 – 23h15\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"Traforo del Fréjus T4\",\n      \"direction\": \"FR_IT\",\n      \"kind\": \"MICRO_STOP\",\n      \"start\": \"2026-12-12T04:30\",\n      \"end\": \"2026-12-12T05:15\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Fermo tecnico per rimozione cantiere e operazioni di balisage\",\n      \"source\": {\n        \"url\": \"https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/\",\n        \"quote\": \"Samedi 12 décembre\\nLe matin · France → Italie\\n04h30 – 05h15\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"A32 svincolo di Susa bretella di collegamento\",\n      \"direction\": \"ENTRAMBE\",\n      \"kind\": \"CHIUSURA_SVINCOLO\",\n      \"start\": \"2026-12-14T22:30\",\n      \"end\": \"2026-12-15T05:30\",\n      \"hgv_detour\": \"NON_INDICATA\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Chiusura notturna svincolo di Susa bretella di collegamento in direzione SS 24\",\n      \"source\": {\n        \"url\": \"https://www.sitaf.it/wp-content/uploads/2026/11/Chiusure-dicembre.pdf\",\n        \"quote\": \"svincolo di SUSA bretella di collegamento in \\ndirezione SS 24 | 51 | X | X | X | 22:30 | 05:30\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"Traforo del Fréjus T4\",\n      \"direction\": \"FR_IT\",\n      \"kind\": \"MICRO_STOP\",\n      \"start\": \"2026-12-14T22:30\",\n      \"end\": \"2026-12-14T23:15\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Fermo tecnico per posa cantiere e operazioni di balisage\",\n      \"source\": {\n        \"url\": \"https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/\",\n        \"quote\": \"Lundi 14 décembre\\nLe soir · France → Italie\\n22h30 – 23h15\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"Traforo del Fréjus T4\",\n      \"direction\": \"FR_IT\",\n      \"kind\": \"MICRO_STOP\",\n      \"start\": \"2026-12-15T04:30\",\n      \"end\": \"2026-12-15T05:15\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Fermo tecnico per rimozione cantiere e operazioni di balisage\",\n      \"source\": {\n        \"url\": \"https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/\",\n        \"quote\": \"Mardi 15 décembre\\nLe matin · France → Italie\\n04h30 – 05h15\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"A32 svincolo di Susa bretella di collegamento\",\n      \"direction\": \"ENTRAMBE\",\n      \"kind\": \"CHIUSURA_SVINCOLO\",\n      \"start\": \"2026-12-15T22:30\",\n      \"end\": \"2026-12-16T05:30\",\n      \"hgv_detour\": \"NON_INDICATA\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Chiusura notturna svincolo di Susa bretella di collegamento in direzione SS 24\",\n      \"source\": {\n        \"url\": \"https://www.sitaf.it/wp-content/uploads/2026/11/Chiusure-dicembre.pdf\",\n        \"quote\": \"svincolo di SUSA bretella di collegamento in \\ndirezione SS 24 | 51 | X | X | X | 22:30 | 05:30\"\n      }\n    },\n    {\n      \"corridor\": \"frejus\",\n      \"location\": \"Traforo del Fréjus T4\",\n      \"direction\": \"FR_IT\",\n      \"kind\": \"MICRO_STOP\",\n      \"start\": \"2026-12-15T22:30\",\n      \"end\": \"2026-12-15T23:15\",\n      \"hgv_detour\": \"NON_APPLICABILE\",\n      \"detour_road\": null,\n      \"delay_min\": null,\n      \"delay_max\": null,\n      \"description\": \"Fermo tecnico per posa cantiere e operazioni di balisage\",\n      \"source\": {\n        \"url\": \"https://www.sftrf.fr/le-tunnel/alternat-et-fermetures/\",\n        \"quote\": \"Mardi 15 décembre\\nLe soir · France → Italie\\n22h30 – 23h15\"\n      }\n    }\n  ]\n}"
+}
