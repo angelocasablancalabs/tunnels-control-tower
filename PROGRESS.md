@@ -12,8 +12,9 @@
 
 - **Stato:** il progetto è in test, non in produzione effettiva; l'owner ha deciso di sospenderlo per
   azzerare i costi. Il job cron-job.org `8972878` ("tunnels-control-tower dispatch v2") è stato
-  **disattivato** (non cancellato) il 2026-12-09: nessuna run oraria parte più. Il workflow GitHub
-  `deploy.yml` resta abilitato (si avvia solo da dispatch o push). La dashboard pubblicata è ferma ai dati
+  **disattivato** (non cancellato) il 2026-12-09: nessuna run oraria parte più. Anche il workflow GitHub
+  `deploy.yml` è **disattivato** (Actions → "Disable workflow", 2026-12-09): né dispatch né push avviano
+  run, quindi neanche la build del sito. La dashboard pubblicata è ferma ai dati
   dell'**ultima run riuscita, 2026-12-08 12:15 UTC**.
 - **Causa dei fallimenti dal 2026-12-08 13:15 UTC:** credito prepagato Gemini esaurito. Una chiamata di
   prova all'API risponde `402 payment_required` ("prepayment credits are depleted"). I fallimenti sparsi
@@ -26,7 +27,8 @@
   misurato: sul progetto GCP `gen-lang-client-0555403975` la Cloud Monitoring API è spenta, e il costo
   in euro si vede solo dalla pagina Usage/Billing di AI Studio.
 - **Da decidere (owner):** se e quando riprendere; l'owner valuta anche una riscrittura da zero. Per
-  riprendere: ricaricare il credito, riattivare il job `8972878`. Prima conviene ridurre il costo per
+  riprendere: ricaricare il credito, riattivare il workflow `deploy.yml` (Actions → "Enable workflow") e
+  il job `8972878`. Prima conviene ridurre il costo per
   giro: impronta meno sensibile alla pagina ATMB, PDF non reinviati se invariati.
 
 ### Update 2026-12-01 — cut-over v2 + binari per senso: IN PRODUZIONE
@@ -309,7 +311,8 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 
 ### 2026-12-09 — Analisi costi Gemini e sospensione del progetto
 - Changed: `PROGRESS.md` — §0 riscritto con lo stato di sospensione e l'analisi; nessun codice toccato.
-  Fuori dal repository: job cron-job.org `8972878` disattivato (decisione owner).
+  Fuori dal repository: job cron-job.org `8972878` disattivato e workflow GitHub `deploy.yml`
+  disattivato (decisione owner; stato "Disabled" verificato sulla pagina Actions).
 - Verified: `npm run lint` → exit 0, nessun problema; `npm run build` → ok, CSS `index-Bq9iUdsW.css` 25.22 kB
   identico a prima della modifica (nessuna classe Tailwind dalla doc); pytest non eseguito (pipeline non toccata).
 - Debt touched: none
