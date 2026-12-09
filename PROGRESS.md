@@ -1,12 +1,33 @@
 # PROGRESS.md — Baseline Audit, Technical Debt & Roadmap
 
 > Single source of truth for cross-session agent memory. **Read §0 first; append to §5 and rewrite §0 after finishing** (see `AGENTS.md` §7).
-> §0 updated: **2026-12-01** (Windows office PC: cut-over v2 + rifiniture binario in produzione) · Branch: `main` · Version: `0.0.0`
+> §0 updated: **2026-12-09** (Windows office PC: progetto SOSPESO, credito Gemini esaurito) · Branch: `main` · Version: `0.0.0`
 > Last full audit: **2026-10-16** (§1-§2 baseline, kept for history; §1 rows annotated where the state has since changed).
 
 ---
 
 ## 0. Where we are / next steps (rewritten at the end of every session)
+
+### Update 2026-12-09 — PROGETTO SOSPESO (decisione owner)
+
+- **Stato:** il progetto è in test, non in produzione effettiva; l'owner ha deciso di sospenderlo per
+  azzerare i costi. Il job cron-job.org `8972878` ("tunnels-control-tower dispatch v2") è stato
+  **disattivato** (non cancellato) il 2026-12-09: nessuna run oraria parte più. Il workflow GitHub
+  `deploy.yml` resta abilitato (si avvia solo da dispatch o push). La dashboard pubblicata è ferma ai dati
+  dell'**ultima run riuscita, 2026-12-08 12:15 UTC**.
+- **Causa dei fallimenti dal 2026-12-08 13:15 UTC:** credito prepagato Gemini esaurito. Una chiamata di
+  prova all'API risponde `402 payment_required` ("prepayment credits are depleted"). I fallimenti sparsi
+  del 2–7 dicembre erano invece il deploy GitHub Pages lato GitHub, non Gemini.
+- **Perché il costo non è sceso dopo `adb3945`:** il riuso funziona ma scatta poco. Dal 2 al 7 dicembre
+  Gemini è stato chiamato in 3–9 run su 13 al giorno, perché l'impronta delle fonti cambia spesso: la
+  pagina ATMB (calendario chiusure notturne A40/RN205) ha cambiato contenuto 21 volte in una settimana,
+  le due pagine SFTRF 6 volte ciascuna. Ogni chiamata invia circa 11k caratteri di testo più 5 PDF
+  interi (SITAF e TMB), probabile voce di costo principale insieme ai token di ragionamento. Non
+  misurato: sul progetto GCP `gen-lang-client-0555403975` la Cloud Monitoring API è spenta, e il costo
+  in euro si vede solo dalla pagina Usage/Billing di AI Studio.
+- **Da decidere (owner):** se e quando riprendere; l'owner valuta anche una riscrittura da zero. Per
+  riprendere: ricaricare il credito, riattivare il job `8972878`. Prima conviene ridurre il costo per
+  giro: impronta meno sensibile alla pagina ATMB, PDF non reinviati se invariati.
 
 ### Update 2026-12-01 — cut-over v2 + binari per senso: IN PRODUZIONE
 
@@ -285,6 +306,14 @@ Ordered by risk. TD-01 and TD-14 first: one is a security incident, the other un
 ---
 
 ## 5. Last Session Notes
+
+### 2026-12-09 — Analisi costi Gemini e sospensione del progetto
+- Changed: `PROGRESS.md` — §0 riscritto con lo stato di sospensione e l'analisi; nessun codice toccato.
+  Fuori dal repository: job cron-job.org `8972878` disattivato (decisione owner).
+- Verified: `npm run lint` → exit 0, nessun problema; `npm run build` → ok, CSS `index-Bq9iUdsW.css` 25.22 kB
+  identico a prima della modifica (nessuna classe Tailwind dalla doc); pytest non eseguito (pipeline non toccata).
+- Debt touched: none
+- Blocked / needs decision: ripresa o riscrittura del progetto; ricarica credito Gemini.
 
 ### 2026-12-01 — Gemini solo se le fonti cambiano + "Prossimo aggiornamento"
 - Changed: `pipeline/extract.py` — `input_fingerprint` (sha256 di modello, prompt e documenti);
